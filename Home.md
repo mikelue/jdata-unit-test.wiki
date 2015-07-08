@@ -5,4 +5,4 @@ JData Unit Test is an idea for unit test of relational-database, inspired by [Db
 1. Use [YAML](http://yaml.org/) to represent sample data for test.
 
 ## Draft specifications
-
+* [YAML-syntax](https://github.com/mikelue/jdata-unit-test/wiki/YAML-syntax)
