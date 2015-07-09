@@ -31,6 +31,22 @@ A document is defined by:
   * For some operations, such as `UPDATE` or `DELETE`, the engine would look for the most sensible key of the table to indicate target row to be modified or removed.
   * The priority of looking for key of table: [Key of row](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#key-of-row)
 
+### Data Types
+See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#data-types-between-sql-and-yaml)
+
+#### Scalar Type
+| YAML Type   | Accept type of JDBC                                                             | Misc                         |
+|-------------|---------------------------------------------------------------------------------|------------------------------|
+| !!binary    | BINARY, BLOB, LONGVARBINARY, VARBINARY                                          | *1 as base64 |
+| !!bool      | BIT, BOOLEAN,<br>TINYINT, SMALLINT, INTEGER, BIGINT,<br>DECIMAL, NUMERIC, REAL,<br>DOUBLE, FLOAT | True - 1<br>False - 0           |
+| !!float     | DECIMAL, DOUBLE, FLOAT, REAL, NUMERIC                                           | *1           |
+| !!int       | TINYINT, SMALLINT, INTEGER, BIGINT,<br> NUMERIC, DECIMAL, REAL,<br> DOUBLE, FLOAT                           | *1           |
+| !!null      | any type                                                                           |                              |
+| !!str       | CHAR, VARCHAR, LONGVARCHAR,<br> NCHAR, NVARCHAR, LONGNVARCHAR,<br> CLOB, NCLOB          |                              |
+| !!timestamp | DATE, TIME, TIMESTAMP                                                           | *1          |
+
+`*1` - Could be converted to text-type of SQL
+
 ### `_config`_
 The configuration for data processing.
 
