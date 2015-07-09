@@ -169,3 +169,9 @@ The engine supports the value of column from injection, which could be the pre-d
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
   [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
 ]
+```
+
+## References
+* [YAML 1.1](http://yaml.org/spec/1.1/)
+* [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
+* [YAML Tag Repository](http://yaml.org/type/index.html)
