@@ -1,3 +1,6 @@
+### Data types between SQL and YAML
+When building SQL for value of parameter, the engine would obey the type information from database schema, and try to convert value of YAML to the most compatible method of `javax.sql.PreparedStatement.setXXX`
+
 ### Key of row
 In order to execute `DELETE` or `UPDATE` more precisely, following sequence is applied to build `WHERE` statement:
   1. **primary key**
