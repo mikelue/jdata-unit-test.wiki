@@ -48,11 +48,10 @@ DataPile dataPile = new DataPile.Builder()
         10, 2L, "address-1"
       )
       .addRow(
-        new HashMap<String, Object>() {{
-          put("col_1", 30);
-          put("col_2", 9L);
-          put("col_3", "Staff");
-        }}
+        new Row.Builder()
+          .put("col_1", 30);
+          .put("col_2", 9L);
+          .put("col_3", "Staff")
       )
   )
   .build();
@@ -69,18 +68,16 @@ public class MyValueBuilder implements ValueBuilder {
   }
 }
 
-ValueBuilderFactory factory = new ValueBuilderFactory()
-  .addBuilder(new MyValueBuilder())
-  .addBuilder("instance-1", new MyValueBuilder())
-  .addBuilder("instance-2", new MyValueBuilder());
+ValueInjectionFactory valueFactory = ValueInjectionFactoryBuilder.simple()
+  .addBuilderByClassName(new MyValueBuilder()) // Indexed by class name
+  .addBuilderByInstanceName("instance-1", new MyValueBuilder()) // Indexed by instance name
+  .putVariable("var-1", 20)
+  .putVariable("var-2", 20)
+  .build();
 
 DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.setValueBuilderFactory(factory);
-dataProcessor.setVariables(
-  new HashMap() {{
-    put("var-1", 20);
-    put("var-2", "thing-1");
-  }}
-);
+dataProcessor.setValueBuilderFactory(valueFactory);
+
+/* ... */
 
 ```
