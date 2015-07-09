@@ -1,3 +1,12 @@
+### Key of row
+In order to execute `DELETE` or `UPDATE` more precisely, the priority is defined to target a specific row:
+  1. **primary key**
+  1. **unique index** with least number of columns and all of their value have non-null value
+    * Choose first constraint(order by ascending of constraints' name) if there are multiple constraints with the same number of columns
+  1. **unique index** with least number of columns and may have null value
+    * Choose first constraint(order by ascending of constraints' name) if there are multiple constraints with the same number of columns
+  1. Use the all of the data defined to build **WHERE** statement
+
 ### Value Injection
 * The loading of YAML doesn't process value injection or variable injection.
 * The processing of value injection is delayed(lazily) until the SQL need to be prepared.
