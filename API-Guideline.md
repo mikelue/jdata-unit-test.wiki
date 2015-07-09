@@ -21,6 +21,7 @@ try {
 
 ## Builds data by API
 ```java
+import idv.mikelue.jdut.datapile.*;
 
 DataPile dataPile = new DataPile.Builder()
   .config(
@@ -55,5 +56,31 @@ DataPile dataPile = new DataPile.Builder()
       )
   )
   .build();
+```
+
+## Injection of value builder and variable
+```java
+import idv.mikelue.jdut.value.ValueBuilder;
+
+public class MyValueBuilder implements ValueBuilder {
+  public Object buildValue(TablePile tablePile, int rowIndex, String columnName)
+  {
+    return 20;
+  }
+}
+
+ValueBuilderFactory factory = new ValueBuilderFactory()
+  .addBuilder(new MyValueBuilder())
+  .addBuilder("instance-1", new MyValueBuilder())
+  .addBuilder("instance-2", new MyValueBuilder());
+
+DataProcessor dataProcessor = new DataProcessor(dataSource);
+dataProcessor.setValueBuilderFactory(factory);
+dataProcessor.setVariables(
+  new HashMap() {{
+    put("var-1", 20);
+    put("var-2", "thing-1");
+  }}
+);
 
 ```
