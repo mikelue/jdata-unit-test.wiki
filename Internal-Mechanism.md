@@ -1,5 +1,5 @@
 ### Key of row
-In order to execute `DELETE` or `UPDATE` more precisely, the priority is defined to target a specific row:
+In order to execute `DELETE` or `UPDATE` more precisely, following sequence is applied to build `WHERE` statement:
   1. **primary key**
   1. **unique index** with least number of columns and all of their value have non-null value
     * Choose first constraint(order by ascending of constraints' name) if there are multiple constraints with the same number of columns
