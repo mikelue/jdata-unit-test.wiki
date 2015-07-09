@@ -1,6 +1,9 @@
 **Drafting**
 
-[TOC]
+## Why choose YAML as sample data for testing
+1. The format could be edit by any of your favor editors.
+1. The format could be maintained in VCS.
+1. The [alias](http://yaml.org/spec/1.1/#alias/information%20model) of YAML, which benefits editing data of PK and FK.
 
 ## Document
 ### Tags
