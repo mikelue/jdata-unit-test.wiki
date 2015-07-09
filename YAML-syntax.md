@@ -29,26 +29,20 @@ A document is defined by:
 
 ### Operations of data
   * For some operations, such as `UPDATE` or `DELETE`, the engine would look for the most sensible key of the table to indicate target row to be modified or removed.
-  * The priority of looking for key of table:
-    1. **primary key**
-    1. **unique index** with least number of columns and all of their value have non-null value
-      * Choose first constraint(order by ascending of constraints' name) if there are multiple constraints with the same number of columns
-    1. **unique index** with least number of columns and may have null value
-      * Choose first constraint(order by ascending of constraints' name) if there are multiple constraints with the same number of columns
-    1. Use the all of the data defined to build **WHERE** statement
+  * The priority of looking for key of table: [Key of row](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#key-of-row)
 
 ### `_config`_
 The configuration for data processing.
 
 * `build_operations`(**`!!seq`**): The operations for building data, could be multiple operations(executed in sequence defined)
   1. value domain:
-    * INSERT - Use **INSERT INTO** statement of SQL to process data
-    * UPDATE - Use **UPDATE <table_name>** statement of SQL to process data
-    * DELETE - Use **DELETE <table_name>** statement of SQL to process data, **WHERE** expression would be used
-    * DELETE_ALL - Use **DELETE <table_name>** statement of SQL to process data(without **WHERE** condition)
-    * TRUNCATE_TABLE - Use **TRUNCATE TABLE <table_name>** statement of SQL to process data
-    * REFRESH - If the **UPDATE <table_name>** has no effect, this operation would use **INSERT INTO** statement to process data
-    * NONE - Do nothing
+    * **INSERT** - Use **INSERT INTO** statement of SQL to process data
+    * **UPDATE** - Use **UPDATE <table_name>** statement of SQL to process data
+    * **DELETE** - Use **DELETE <table_name>** statement of SQL to process data, **WHERE** expression would be used
+    * **DELETE_ALL** - Use **DELETE <table_name>** statement of SQL to process data(without **WHERE** condition)
+    * **TRUNCATE_TABLE** - Use **TRUNCATE TABLE <table_name>** statement of SQL to process data
+    * **REFRESH** - If the **UPDATE <table_name>** has no effect, this operation would use **INSERT INTO** statement to process data
+    * **NONE** - Do nothing
   1. default value: `REFRESH`
 * `clean_operations`(**`!!seq`**): The operations for cleaning data, could be multiple operations(executed in sequence defined)
   1. value domain:
