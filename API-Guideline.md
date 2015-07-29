@@ -95,7 +95,7 @@ DataConductor dataConductor = new DataConductor.Builder()
 
 JdbcDataShape buildDataShape = dataConductor.buildDataShape();
 JdbcDataShape cleanDataShape = dataConductor.buildDataShape(
-  DataGrainProcessor.as(ActTypes.DELETE)
+  DataGrainDecorator.as(ActTypes.DELETE)
 );
 
 DataProcessor dataProcessor = new DataProcessor(dataSource);
@@ -116,11 +116,32 @@ import idv.mikelue.jdut.datagrain.decorate.*;
 DataGrain dataGrain = new DataGrain.Builder("tab_car")
   .put("car_id", "$var_1$")
   .put("car_name", "$99$")
-  .build();
+  .build()
+  .as(
+    new ReplaceDataGrainDecorator.build()
+      .put("$var_1$", "abc")
+      .put("$var_2$", "def")
+      .build()
+  ).as(
+    /**
+     * Lazy building for DataGrainDecorator
+     */
+    () -> new ReplaceDataGrainDecorator.build()
+      .put("$var_1$", "abc")
+      .put("$var_2$", "def")
+      .build()
+    //:~)
+  );
 
 DataPile dataPile = new DataPile.Builder()
   .add(dataGrain)
-  .build();
+  .build()
+  .as(
+    new ReplaceDataGrainDecorator.build()
+      .put("$var_1$", "abc")
+      .put("$var_2$", "def")
+      .build()
+  );
 ```
 
 ## Loads YAML file and build/clean data
