@@ -95,7 +95,7 @@ DataConductor dataConductor = new DataConductor.Builder()
 
 JdbcDataShape buildDataShape = dataConductor.buildDataShape();
 JdbcDataShape cleanDataShape = dataConductor.buildDataShape(
-  DataGrainDecorator.as(ActTypes.DELETE)
+  ActDataGrainDecorator.DELETE
 );
 
 DataProcessor dataProcessor = new DataProcessor(dataSource);
@@ -109,6 +109,8 @@ try {
 ```
 
 ## Decoration of data grain
+You may decorate data before building of SQL or after execution(assume success) of SQL.
+
 ```java
 import idv.mikelue.jdut.datagrain.*;
 import idv.mikelue.jdut.datagrain.decorate.*;
@@ -117,26 +119,17 @@ DataGrain dataGrain = new DataGrain.Builder("tab_car")
   .put("car_id", "$var_1$")
   .put("car_name", "$99$")
   .build()
-  .as(
+  .beforeAs(
     new ReplaceDataGrainDecorator.build()
       .put("$var_1$", "abc")
       .put("$var_2$", "def")
       .build()
-  ).as(
-    /**
-     * Lazy building for DataGrainDecorator
-     */
-    () -> new ReplaceDataGrainDecorator.build()
-      .put("$var_1$", "abc")
-      .put("$var_2$", "def")
-      .build()
-    //:~)
   );
 
 DataPile dataPile = new DataPile.Builder()
   .add(dataGrain)
   .build()
-  .as(
+  .beforeAs(
     new ReplaceDataGrainDecorator.build()
       .put("$var_1$", "abc")
       .put("$var_2$", "def")
@@ -144,48 +137,37 @@ DataPile dataPile = new DataPile.Builder()
   );
 ```
 
-## Loads YAML file and build/clean data
+## SQL shape
+For every data grain, you could shape statement as you like.
+
 ```java
-import idv.mikelue.jdut.*;
-
-/**
- * dataSource - javax.sql.DataSource
- * input - InputStream, Reader, or String
- */
-YamlDataPileLoader yamlLoader = new YamlDataPileLoader(dataSource);
-List<DataPile> dataPiles = yamlLoader.loadDataPiles(input);
-
-DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.buildData(dataPiles);
-
-try {
-  /* Testing code of yours */
-} finally {
-  dataProcessor.cleanData(dataPiles);
-}
+DataGrain dataGrain = new DataGrain.Builder("tab_car")
+  .put("car_name", "$99$")
+  .shapeSql(
+    (connection, rowData) -> {
+      PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO tab_car VALUES(?, ?, ?)");
+      preparedstatement.setString(1, rowData.get("car_name").as(String.class));
+      return preparedStatement;
+    }
+  )
+  .build()
 ```
 
+## Context access
+For any data grain/decoration lazy processing, you may use context to access current conext information(by Thread Local), for example: database connection
 
-## Injection of value builder and variable
+* **Do not release any resource in context**
+
 ```java
-import idv.mikelue.jdut.value.ValueFunction;
+import idv.mikelue.context.CurrentThreadContext;
 
-public class MyValueBuilder implements ValueFnnction {
-  public Object buildValue(TablePile tablePile, int rowIndex, String columnName)
+public class RetrieveIdOfLastAddedData implements DataGrainDecorator {
+  @Override
+  public DataGrainBuilder decorate(DataGrain dataGrain, String columnName, Object columnValue, int sqlType)
   {
-    return 20;
+    Connection conn = CurrentThreadContext.getConnection();
+
+    /* Get last added id of row */
   }
 }
-
-ValueInjectionFactory valueFactory = ValueInjectionFactoryBuilder.simple()
-  .putValueFunction("instance-1", new MyValueBuilder()) // Indexed by instance name
-  .putVariable("var-1", 20)
-  .putVariable("var-2", 20)
-  .build();
-
-DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.setValueBuilderFactory(valueFactory);
-
-/* ... */
-
 ```
