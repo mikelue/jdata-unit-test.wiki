@@ -163,7 +163,7 @@ import idv.mikelue.context.CurrentThreadContext;
 
 public class RetrieveIdOfLastAddedData implements DataGrainDecorator {
   @Override
-  public DataGrainBuilder decorate(DataGrain dataGrain, String columnName, Object columnValue, int sqlType)
+  public DataGrainBuilder decorate(DataGrain dataGrain, Map<String, CellValue> rowData)
   {
     Connection conn = CurrentThreadContext.getConnection();
 
