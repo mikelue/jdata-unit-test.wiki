@@ -61,11 +61,22 @@ DataGrain dataGrain = new DataGrain.Builder("tab_car")
   .operate(ActTypes.INSERT)
   .build();
 
-DataGrain sqlDataGrain = SqlDataGrain.build("INSERT INTO tab_car VALUES(30, 'CCO-091', 3)");
-
-DataPile dataPile = new DataPile.Builder()
+DataGrainPile dataGrainPile = new DataGrainPile.Builder()
   .add(dataGrain)
-  .add(sqlDataGrain)
+  .add(dataGrain)
+  .add(dataGrain)
+  .build();
+
+NativeSql nativeSql_1 = nativeSql.build("INSERT INTO tab_car VALUES(30, 'CCO-091', 3)");
+NativeSql nativeSql_2 = nativeSql.build(
+    () -> {
+      return CurrentThreadContext.getConnection().preparedstatement("INSERT INTO tab_c2 VALUES(50, 'AAA', 4)");
+    }
+);
+
+DataContext dataContext = new DataContext.Builder()
+  .add(dataGrainPile)
+  .add(nativeSql)
   /**
    * Lazy building for data grain
    */
@@ -81,14 +92,13 @@ DataPile dataPile = new DataPile.Builder()
   .build();
 
 /**
- * Put a batch of data manipulation or transaction into conductor
+ * Set-up the boundary of transaction into conductor
  */
 DataConductor dataConductor = new DataConductor.Builder()
-  .add(dataPile) // default configuration of conduct for data
+  .add(dataContext) // default configuration of conduct for data
   .add(
-    dataPile,
+    dataContext,
     new DataConductor.Config.Builder()
-      .batch(true)
       .transaction(true)
       .transactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ)
   ).build();
@@ -118,16 +128,6 @@ import idv.mikelue.jdut.datagrain.decorate.*;
 DataGrain dataGrain = new DataGrain.Builder("tab_car")
   .put("car_id", "$var_1$")
   .put("car_name", "$99$")
-  .build()
-  .beforeAs(
-    new ReplaceDataGrainDecorator.build()
-      .put("$var_1$", "abc")
-      .put("$var_2$", "def")
-      .build()
-  );
-
-DataPile dataPile = new DataPile.Builder()
-  .add(dataGrain)
   .build()
   .beforeAs(
     new ReplaceDataGrainDecorator.build()
