@@ -12,4 +12,4 @@ In order to execute `DELETE` or `UPDATE` more precisely, following priority for 
 
 ### Value Injection
 * The loading of YAML doesn't process value injection or variable injection.
-* The processing of value injection is delayed(lazily) until the SQL need to be prepared.
+* The processing of value injection is delayed(lazily) until the SQL needed to be prepared.
