@@ -10,6 +10,8 @@ In order to execute `DELETE` or `UPDATE` more precisely, following priority for 
     * Choose first constraint(order by ascending of constraints' name) if there are multiple constraints with the same number of columns
   1. Use the all of the data defined to build **WHERE** statement
 
-### Value Injection
-* The loading of YAML doesn't process value injection or variable injection.
-* The processing of value injection is delayed(lazily) until the SQL needed to be prepared.
+### How the jdata-unit-test to build and execute SQL
+1. Executes before decorator for data grain
+1. Shape the statement for data grain
+1. Executes statement
+1. Executes after decorator for data grain
