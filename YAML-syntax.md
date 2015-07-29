@@ -148,8 +148,10 @@ The engine supports the value of column from injection, which could be the pre-d
 
 ---
 !sql!table tabl_3 : [
+  {
     col_2: !jvalue!function "function_name",
-    col_3: !jvalue!var "varname"
+    col_3: !jvalue!var "var_name"
+  }
 ]
 ```
 
@@ -189,4 +191,3 @@ The engine supports the value of column from injection, which could be the pre-d
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
-
