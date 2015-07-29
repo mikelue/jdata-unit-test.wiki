@@ -47,6 +47,27 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 
 `*1` - Could be converted to text-type of SQL
 
+#### Special Type
+**ARRAY**
+
+**DISTINCT**
+
+**JAVA_OBJECT**
+
+**OTHER**
+
+**REF**
+
+**REF_CURSOR**
+
+**ROWID**
+
+**SQLXML**
+
+**STRUCT**
+
+**TIME_WITH_TIMEZONE**
+
 ### `_config`_
 The configuration for data processing.
 
