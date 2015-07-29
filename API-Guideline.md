@@ -137,7 +137,7 @@ DataPile dataPile = new DataPile.Builder()
   );
 ```
 
-## SQL shape
+## Statement shaping
 For every data grain, you could shape statement as you like.
 
 ```java
