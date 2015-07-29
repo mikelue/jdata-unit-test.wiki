@@ -144,7 +144,7 @@ For every data grain, you could shape statement as you like.
 DataGrain dataGrain = new DataGrain.Builder("tab_car")
   .put("car_name", "$99$")
   .shapeStatement(
-    (rowData) -> {
+    (dataGrain) -> {
       PreparedStatement preparedStatement = CurrentThreadContext.getConnection().prepareStatement(
         "INSERT INTO tab_car VALUES(?, ?, ?)"
       );
@@ -165,7 +165,7 @@ import idv.mikelue.context.CurrentThreadContext;
 
 public class RetrieveIdOfLastAddedData implements DataGrainDecorator {
   @Override
-  public DataGrainBuilder decorate(DataGrain dataGrain, Map<String, CellValue> rowData)
+  public DataGrainBuilder decorate(DataGrain dataGrain)
   {
     Connection conn = CurrentThreadContext.getConnection();
 
