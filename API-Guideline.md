@@ -59,9 +59,9 @@ DataPile dataPile = new DataPile.Builder()
 
 ## Injection of value builder and variable
 ```java
-import idv.mikelue.jdut.value.ValueBuilder;
+import idv.mikelue.jdut.value.ValueFunction;
 
-public class MyValueBuilder implements ValueBuilder {
+public class MyValueBuilder implements ValueFnnction {
   public Object buildValue(TablePile tablePile, int rowIndex, String columnName)
   {
     return 20;
@@ -69,8 +69,7 @@ public class MyValueBuilder implements ValueBuilder {
 }
 
 ValueInjectionFactory valueFactory = ValueInjectionFactoryBuilder.simple()
-  .addBuilderByClassName(new MyValueBuilder()) // Indexed by class name
-  .addBuilderByInstanceName("instance-1", new MyValueBuilder()) // Indexed by instance name
+  .putValueFunction("instance-1", new MyValueBuilder()) // Indexed by instance name
   .putVariable("var-1", 20)
   .putVariable("var-2", 20)
   .build();
