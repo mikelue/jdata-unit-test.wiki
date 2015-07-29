@@ -138,8 +138,7 @@ You can use complex definition to:
 #### Inject/Build value of column
 The engine supports the value of column from injection, which could be the pre-defined Java class, instance, or variable.
 
-* `!jdata-unit-test:value,1.0:class` - The value would be built by implementation of interface `idv.mikelue.jdut.value.ValueBuilder`
-* `!jdata-unit-test:value,1.0:instance` - The value would be built by instance of interface `idv.mikelue.jdut.value.ValueBuilder`, which is registered into `idv.mikelue.jdut.value.ValueFactory`
+* `!jdata-unit-test:value,1.0:function` - The function name instance of interface `idv.mikelue.jdut.value.ValueBuilder`, which is registered into `idv.mikelue.jdut.value.ValueFactory`
 * `!jdata-unit-test:value,1.0:varname` - The value would be injected by `idv.mikelue.jdut.value.ValueFactory#getVariable`
 
 ```yaml
@@ -149,8 +148,7 @@ The engine supports the value of column from injection, which could be the pre-d
 
 ---
 !sql!table tabl_3 : [
-    col_1: !jvalue!class "your.package.ValueBuilderImpl",
-    col_2: !jvalue!instance "yourinstancename",
+    col_2: !jvalue!function "function_name",
     col_3: !jvalue!var "varname"
 ]
 ```
@@ -191,3 +189,4 @@ The engine supports the value of column from injection, which could be the pre-d
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
+
