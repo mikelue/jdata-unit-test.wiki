@@ -1,3 +1,130 @@
+## Build/Clean data by low-level JDBC API
+```java
+package idv.mikelue.jdut.core;
+
+@FunctionalInterface
+public interface DataSourceDataShape {
+  public void process(DataSource dataSource);
+}
+
+```
+
+```java
+public class MySampleData {
+  /**
+   * Implementation of DataSourceDataShape function
+   */
+  public void buildData(DataSource dataSource)
+  {
+    /* You code to use JDBC for building data */
+  }
+  /**
+   * Implementation of DataSourceDataShape function
+   */
+  public void cleanData(DataSource dataSource)
+  {
+    /* You code to use JDBC for cleaning data */
+  }
+}
+
+MySampleData sampleData = new MySampleData(dataSource);
+
+DataProcessor dataProcessor = new DataProcessor(dataSource);
+dataProcessor.buildData(sampleData::buildData);
+
+try {
+  /* Testing code of yours */
+} finally {
+  dataProcessor.cleanData(sampleData::cleanData);
+}
+```
+
+## Builds data pile by API
+DataGrain - The minimal data unit to be processed, which like a row of table.
+  1. Mandate information - table name, column name, and act type
+  2. Optional information - Column type
+
+```java
+import idv.mikelue.jdut.datagrain.*;
+import idv.mikelue.jdut.operate.ActTypes;
+import java.sql.Types;
+
+DataGrain dataGrain = new DataGrain.Builder("tab_car")
+  .put("car_id", 1)
+  .put("car_name", "GTK-001")
+  .put("car_type", 1, Types.TINYINT) // With dedicated typing
+  /**
+   * Lazy building for data of cell
+   */
+  .put("car_name",
+    () -> "A" + "B"
+  )
+  // :~)
+  .operate(ActTypes.INSERT)
+  .build();
+
+DataGrain sqlDataGrain = SqlDataGrain.build("INSERT INTO tab_car VALUES(30, 'CCO-091', 3)");
+
+DataPile dataPile = new DataPile.Builder()
+  .add(dataGrain)
+  .add(sqlDataGrain)
+  /**
+   * Lazy building for data grain
+   */
+  .add(
+    () -> new DataGrain.Builder("tab_car")
+      .put("car_id", 1)
+      .put("car_name", "GTK-001")
+      .put("car_type", 1, Types.TINYINT) // With dedicated typing
+      .operate(ActTypes.INSERT)
+      .build()
+  )
+  // :~)
+  .build();
+
+/**
+ * Put a batch of data manipulation or transaction into conductor
+ */
+DataConductor dataConductor = new DataConductor.Builder()
+  .add(dataPile) // default configuration of conduct for data
+  .add(
+    dataPile,
+    new DataConductor.Config.Builder()
+      .batch(true)
+      .transaction(true)
+      .transactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ)
+  ).build();
+
+JdbcDataShape buildDataShape = dataConductor.buildDataShape();
+JdbcDataShape cleanDataShape = dataConductor.buildDataShape(
+  DataGrainProcessor.as(ActTypes.DELETE)
+);
+
+DataProcessor dataProcessor = new DataProcessor(dataSource);
+dataProcessor.buildData(conductorDataShape::process);
+
+try {
+  /* Testing code of yours */
+} finally {
+  dataProcessor.cleanData(cleanDataShape::process);
+}
+```
+
+## Decoration of data grain
+```java
+import idv.mikelue.jdut.datagrain.*;
+import idv.mikelue.jdut.datagrain.decorate.*;
+
+DataGrain dataGrain = new DataGrain.Builder("tab_car")
+  .put("car_id", "$var_1$")
+  .put("car_name", "$99$")
+  .build();
+
+DataPile dataPile = new DataPile.Builder()
+  .add(dataGrain)
+  .build();
+```
+
 ## Loads YAML file and build/clean data
 ```java
 import idv.mikelue.jdut.*;
@@ -19,43 +146,6 @@ try {
 }
 ```
 
-## Builds data by API
-```java
-import idv.mikelue.jdut.datapile.*;
-
-DataPile dataPile = new DataPile.Builder()
-  .config(
-    new DataPile.Config.Builder()
-      .buildOperations(DataOp.REFRESH)
-      .cleanOperations(DataOp.DELETE)
-      .repeat(1)
-      .batch(false)
-      .transaction(false)
-      .transactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ)
-  )
-  .addSql("INSERT INTO t_1 VALUES(1, 2)")
-  .addTablePile(
-    new TablePile.Builder("t_2")
-      .config(
-        new TablePile.Config.Builder()
-          .buildOperations(DataOp.REFRESH)
-          .cleanOperations(DataOp.DELETE)
-          .repeat(1)
-          .key("id")
-          .columns("col_1", "col_2", "col_3")
-      )
-      .addRow(
-        10, 2L, "address-1"
-      )
-      .addRow(
-        new Row.Builder()
-          .put("col_1", 30);
-          .put("col_2", 9L);
-          .put("col_3", "Staff")
-      )
-  )
-  .build();
-```
 
 ## Injection of value builder and variable
 ```java
@@ -79,29 +169,4 @@ dataProcessor.setValueBuilderFactory(valueFactory);
 
 /* ... */
 
-```
-
-## Build/Clean data by low-level JDBC API
-```java
-public class MyDataBuilding implements JdbcDataProcessor {
-  public void process(DataSource dataSource)
-  {
-    /* You code to use JDBC */
-  }
-}
-public class MyDataCleaning implements JdbcDataProcessor {
-  public void process(DataSource dataSource)
-  {
-    /* You code to use JDBC */
-  }
-}
-
-DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.buildData(new MyDataBuilding());
-
-try {
-  /* Testing code of yours */
-} finally {
-  dataProcessor.cleanData(new MyDataCleaning());
-}
 ```
