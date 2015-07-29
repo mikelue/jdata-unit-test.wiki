@@ -85,7 +85,7 @@ The configuration for data processing.
   1. value domain:
     * Is same as `build_operations`
   1. default value: `DELETE`
-* `repeat`(**`!!int`**): Execute the data operation over multiple times
+* `times`(**`!!int`**): Execute the data operation over multiple times
   1. default value: 1
 * `batch`(**`!!bool`**): Use the function of JDBC by batching
   1. default value: `false`
@@ -102,7 +102,7 @@ The configuration for data processing.
 - _config_ : {
     build_operations: [ "REFRESH" ],
     clean_operations: [ "DELETE" ],
-    repeat: 1,
+    times: 1,
     batch: false,
     transaction: false,
     transaction_isolation: "REPEATABLE_READ"
@@ -134,7 +134,7 @@ You can use complex definition to:
 * `_config_` - The configuration section for this table
   * `build_operations`(**`!!seq`**): As same as the configuration of document-level, but this would override the value defined before
   * `clean_operations`(**`!!seq`**): As same as the configuration of document-level, but this would override the value defined before
-  * `repeat`(**`!!int`**): As same as the configuration of document-level, but this would override the value defined before
+  * `times`(**`!!int`**): As same as the configuration of document-level, but this would override the value defined before
   * `key`(**`!!seq`**): defines the key used to target row
   * `columns`(**`!!seq`**): defines the default sequence of columns for data without column name
 * `_data_` - The data section for this table, as **`!!seq`** of YAML, see simple definition
@@ -144,7 +144,7 @@ You can use complex definition to:
     _config_ : {
         build_operations: [ "REFRESH" ],
         clean_operations: [ "DELETE" ],
-        repeat: 1,
+        times: 1,
         key: [ "id_1", "id_2" ],
         columns: [ "col_1", "col_2", "col_3", "col_4" ]
     },
@@ -212,3 +212,4 @@ The engine supports the value of column from injection, which could be the pre-d
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
+
