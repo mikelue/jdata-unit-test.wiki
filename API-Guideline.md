@@ -80,3 +80,28 @@ dataProcessor.setValueBuilderFactory(valueFactory);
 /* ... */
 
 ```
+
+## Build/Clean data by low-level JDBC API
+```java
+public class MyDataBuilding implements JdbcDataProcessor {
+  public void process(DataSource dataSource)
+  {
+    /* You code to use JDBC */
+  }
+}
+public class MyDataCleaning implements JdbcDataProcessor {
+  public void process(DataSource dataSource)
+  {
+    /* You code to use JDBC */
+  }
+}
+
+DataProcessor dataProcessor = new DataProcessor(dataSource);
+dataProcessor.buildData(new MyDataBuilding());
+
+try {
+  /* Testing code of yours */
+} finally {
+  dataProcessor.cleanData(new MyDataCleaning());
+}
+```
