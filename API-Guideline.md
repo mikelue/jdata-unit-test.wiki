@@ -14,28 +14,26 @@ public class MySampleData {
   /**
    * Implementation of DataSourceDataShape function
    */
-  public void buildData(DataSource dataSource)
+  public static void buildData(DataSource dataSource)
   {
     /* You code to use JDBC for building data */
   }
   /**
    * Implementation of DataSourceDataShape function
    */
-  public void cleanData(DataSource dataSource)
+  public static void cleanData(DataSource dataSource)
   {
     /* You code to use JDBC for cleaning data */
   }
 }
 
-MySampleData sampleData = new MySampleData(dataSource);
-
 DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.buildData(sampleData::buildData);
+dataProcessor.buildData(MySampleData::buildData);
 
 try {
   /* Testing code of yours */
 } finally {
-  dataProcessor.cleanData(sampleData::cleanData);
+  dataProcessor.cleanData(MySampleData::cleanData);
 }
 ```
 
