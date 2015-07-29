@@ -138,7 +138,7 @@ You can use complex definition to:
 #### Inject/Build value of column
 The engine supports the value of column from injection, which could be the pre-defined Java class, instance, or variable.
 
-* `!jdata-unit-test:value,1.0:function` - The function name instance of interface `idv.mikelue.jdut.value.ValueBuilder`, which is registered into `idv.mikelue.jdut.value.ValueFactory`
+* `!jdata-unit-test:value,1.0:function` - The function name instance of interface `idv.mikelue.jdut.value.ValueFunction`, which is registered into `idv.mikelue.jdut.value.ValueFactory`
 * `!jdata-unit-test:value,1.0:varname` - The value would be injected by `idv.mikelue.jdut.value.ValueFactory#getVariable`
 
 ```yaml
