@@ -144,8 +144,10 @@ For every data grain, you could shape statement as you like.
 DataGrain dataGrain = new DataGrain.Builder("tab_car")
   .put("car_name", "$99$")
   .shapeStatement(
-    (connection, rowData) -> {
-      PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO tab_car VALUES(?, ?, ?)");
+    (rowData) -> {
+      PreparedStatement preparedStatement = CurrentThreadContext.getConnection().prepareStatement(
+        "INSERT INTO tab_car VALUES(?, ?, ?)"
+      );
       preparedstatement.setString(1, rowData.get("car_name").as(String.class));
       return preparedStatement;
     }
