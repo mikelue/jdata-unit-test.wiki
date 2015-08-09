@@ -10,30 +10,17 @@ public interface DataSourceDataShape {
 ```
 
 ```java
-public class MySampleData {
-  /**
-   * Implementation of DataSourceDataShape function
-   */
-  public static void buildData(DataSource dataSource)
-  {
-    /* You code to use JDBC for building data */
-  }
-  /**
-   * Implementation of DataSourceDataShape function
-   */
-  public static void cleanData(DataSource dataSource)
-  {
-    /* You code to use JDBC for cleaning data */
-  }
-}
-
 DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.buildData(MySampleData::buildData);
+dataProcessor.buildData(
+  (DataSource dataSource)-> {}
+);
 
 try {
   /* Testing code of yours */
 } finally {
-  dataProcessor.cleanData(MySampleData::cleanData);
+  dataProcessor.cleanData(
+      (DataSource dataSource)-> {}
+  );
 }
 ```
 
@@ -47,19 +34,46 @@ import idv.mikelue.jdut.datagrain.*;
 import idv.mikelue.jdut.operate.ActTypes;
 import java.sql.Types;
 
-DataGrain dataGrain = new DataGrain.Builder("tab_car")
-  .put("car_id", 1)
-  .put("car_name", "GTK-001")
-  .put("car_type", 1, Types.TINYINT) // With dedicated typing
-  /**
-   * Lazy building for data of cell
-   */
-  .put("car_name",
-    () -> "A" + "B"
-  )
-  // :~)
-  .operate(ActTypes.INSERT)
-  .build();
+DataGrain dataGrainByDefine = DataGrain.buildByData(
+  builder -> builder
+      .put("car_id", 1)
+      .put("car_name", "GTK-001")
+      .put("car_type", 1, Types.TINYINT) // With dedicated typing
+      /**
+       * Lazy building for data of cell
+       */
+      .put("car_name",
+        () -> "A" + "B"
+      )
+      .operateOnBuild(INSERT)
+      .operateOnClean(DELETE)
+      // :~)
+)
+DataGrain dataGrainByJdbc = DataGrain.buildByJdbcLifeCycle(
+  builder -> builder
+    .operateOnBuild(
+        .creator(JdbcObjCreatorByConnection.creatorOfPrepareStatement(
+            "INSERT INTO tab_1 VALUES(?, ?, ?)"
+        ))
+        .executor(
+            stat -> {
+                stat.setString(1, "GCC-1");
+                stat.setInt(2, 950);
+                stat.setInt(3, 950);
+
+                stat.executeUpdate();
+            }
+        )
+    )
+    .operateOnClean(
+        .creator(JdbcObjCreatorByConnection::creatorOfStatement)
+        .executor(
+            stat -> {
+                stat.executeUpdate();
+            }
+        )
+    )
+)
 
 DataGrainPile dataGrainPile = new DataGrainPile.Builder()
   .add(dataGrain)
@@ -173,3 +187,4 @@ public class RetrieveIdOfLastAddedData implements DataGrainDecorator {
   }
 }
 ```
+
