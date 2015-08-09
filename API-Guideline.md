@@ -3,14 +3,16 @@
 package idv.mikelue.jdut.core;
 
 @FunctionalInterface
-public interface DataSourceDataShape {
-  public void process(DataSource dataSource);
+public interface DataSourceDataShape extends Consumer<DataSource> {
+  public void acceptDataSource(DataSource dataSource) throws SQLException;
 }
 
 ```
 
 ```java
-DataProcessor dataProcessor = new DataProcessor(dataSource);
+/**
+ * By DataSourceConsumer
+ */
 dataProcessor.buildData(
   (DataSource dataSource)-> {}
 );
@@ -18,6 +20,9 @@ dataProcessor.buildData(
 try {
   /* Testing code of yours */
 } finally {
+  /**
+   * By DataSourceConsumer
+   */
   dataProcessor.cleanData(
       (DataSource dataSource)-> {}
   );
@@ -34,101 +39,160 @@ import idv.mikelue.jdut.datagrain.*;
 import idv.mikelue.jdut.operate.ActTypes;
 import java.sql.Types;
 
-DataGrain dataGrainByDefine = DataGrain.buildByData(
+DataGrain dataGrainByDefine = DataGrain.build(
   builder -> builder
-      .put("car_id", 1)
-      .put("car_name", "GTK-001")
-      .put("car_type", 1, Types.TINYINT) // With dedicated typing
-      /**
-       * Lazy building for data of cell
-       */
-      .put("car_name",
-        () -> "A" + "B"
-      )
-      .operateOnBuild(INSERT)
-      .operateOnClean(DELETE)
-      // :~)
+    .table("tab_1")
+    .put("car_id", 1)
+    .put("car_name", "GTK-001")
+    .put("car_type", 1, Types.TINYINT) // With dedicated typing
+    /**
+     * Lazy building for data of cell
+     */
+    .put("car_name",
+      () -> "A" + "B"
+    )
+    .operateOnBuild(INSERT)
+    .operateOnClean(DELETE)
+    // :~)
 )
-DataGrain dataGrainByJdbc = DataGrain.buildByJdbcLifeCycle(
+DataGrain dataGrainByJdbc = DataGrain.build(
   builder -> builder
+    .put("car_id", 1)
+    .put("car_name", "GTK-001")
+    .put("car_type", 1, Types.TINYINT) // With dedicated typing
     .operateOnBuild(
-        .creator(JdbcObjCreatorByConnection.creatorOfPrepareStatement(
-            "INSERT INTO tab_1 VALUES(?, ?, ?)"
-        ))
-        .executor(
-            stat -> {
-                stat.setString(1, "GCC-1");
-                stat.setInt(2, 950);
-                stat.setInt(3, 950);
-
-                stat.executeUpdate();
+      JdbcContext.<PreparedStatement>.build(
+        builder -> builder
+          .creator(
+            context -> {
+              context.getJdbcObject().prepareStatement(
+                "INSERT INTO tab_a(col_1, col_2) VALUES(?, ?)",
+                Statement.RETURN_GENERATED_KEYS
+              )
             }
-        )
+          )
+          .executor(
+              context -> {
+                PreparedStatement stat = context.getJdbcObject();
+
+                stat.setString(1, context.getDataGrain().<String>getValue("car_id"));
+                stat.setInt(2, context.getDataGrain().<Integer>getValue("car_weight"));
+                stat.setInt(3, context.getDataGrain().<Integer>getValue("car_size"));
+                stat.executeUpdate();
+
+                try (
+                  ResultSet generatedKeys = statement.getGeneratedKeys()
+                ) {
+                  generatedKeys.next();
+                  context.setAttribute("added_id", generatedKeys.getLong(1));
+                }
+              }
+          )
+      )
     )
     .operateOnClean(
-        .creator(JdbcObjCreatorByConnection::creatorOfStatement)
-        .executor(
-            stat -> {
-                stat.executeUpdate();
-            }
-        )
+      JdbcContext.<Statement>.build(
+        builder -> builder
+          .creator(JdbcObjCreatorByConnection::creatorOfStatement)
+          .executor(
+              context -> {
+                Statement stat = context.getJdbcObject();
+                stat.executeUpdate(1, "DELETE FROM tab_a WHERE id = " + context.getAttribute("added_id"));
+              }
+          )
     )
 )
 
-DataGrainPile dataGrainPile = new DataGrainPile.Builder()
-  .add(dataGrain)
-  .add(dataGrain)
-  .add(dataGrain)
-  .build();
+DataGrainPile dataGrainPile_1 = DataGrainPile.build(
+  builder -> builder
+    .add(dataGrainByDefine)
+    .add(dataGrainByJdbc)
+    .batch(
+      builder -> builder
+        .operateOnBuild(
+          JdbcContext.<PreparedStatement>.build(
+            builder -> builder
+              .creator(
+                context -> {
+                  context.getJdbcObject().prepareStatement(
+                    "INSERT INTO tab_a(col_1, col_2) VALUES(?, ?)"
+                  )
+                }
+              )
+              .executor(
+                  context -> {
+                    PreparedStatement stat = context.getJdbcObject();
 
-NativeSql nativeSql_1 = nativeSql.build("INSERT INTO tab_car VALUES(30, 'CCO-091', 3)");
-NativeSql nativeSql_2 = nativeSql.build(
-    () -> {
-      return CurrentThreadContext.getConnection().preparedstatement("INSERT INTO tab_c2 VALUES(50, 'AAA', 4)");
-    }
+                    stat.setString(1, context.getDataGrain().<String>getValue("car_id"));
+                    stat.setInt(2, context.getDataGrain().<Integer>getValue("car_weight"));
+                    stat.setInt(3, context.getDataGrain().<Integer>getValue("car_size"));
+                    stat.addBatch();
+                  }
+              )
+          )
+        )
+    )
 );
 
-DataContext dataContext = new DataContext.Builder()
-  .add(dataGrainPile)
-  .add(nativeSql)
-  /**
-   * Lazy building for data grain
-   */
-  .add(
-    () -> new DataGrain.Builder("tab_car")
-      .put("car_id", 1)
-      .put("car_name", "GTK-001")
-      .put("car_type", 1, Types.TINYINT) // With dedicated typing
-      .operate(ActTypes.INSERT)
-      .build()
-  )
-  // :~)
-  .build();
+DataGrainPile dataGrainPile_2 = DataGrainPile.build(
+  builder -> builder
+    .add(dataGrainByDefine)
+    .add(dataGrainByJdbc)
+    .operateOnBuild(INSERT)
+    .operateOnClean(DELETE)
+    .match
+    .batch()
+);
+
+NativeSql nativeSql_1 = nativeSql.build(
+  builder -> builder
+    .operateOnClean(
+      JdbcContext.execute("DELETE FROM tab_a2");
+    )
+);
+
+DataContext dataContext = DataContext.build(
+  builder -> builder
+    .add(dataGrainPile_1)
+    .add(dataGrainPile_2)
+    .add(nativeSql)
+    /**
+     * Lazy building for data grain
+     */
+    .add(
+      () -> DataGrain.build()
+        .put("car_id", 1)
+        .put("car_name", "GTK-001")
+        .put("car_type", 1, Types.TINYINT) // With dedicated typing
+        .operate(ActTypes.INSERT)
+        .build()
+    )
+    // :~)
+);
 
 /**
  * Set-up the boundary of transaction into conductor
  */
-DataConductor dataConductor = new DataConductor.Builder()
-  .add(dataContext) // default configuration of conduct for data
-  .add(
-    dataContext,
-    new DataConductor.Config.Builder()
-      .transaction(true)
-      .transactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ)
-  ).build();
-
-JdbcDataShape buildDataShape = dataConductor.buildDataShape();
-JdbcDataShape cleanDataShape = dataConductor.buildDataShape(
-  ActDataGrainDecorator.DELETE
-);
+DataConductor dataConductor = DataConductor.build(
+  builder -> builder
+    .add(dataContext_1) // default configuration of conduct for data
+    .add(
+      dataContext_2,
+      DataConductor.Config.build(
+        builder -> builder
+          .transaction(true)
+          .transactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ)
+      )
+    )
+)
 
 DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.buildData(conductorDataShape::process);
+dataProcessor.buildData(dataConductor::buildData);
 
 try {
   /* Testing code of yours */
 } finally {
-  dataProcessor.cleanData(cleanDataShape::process);
+  dataProcessor.cleanData(dataConductor::cleanData);
 }
 ```
 
@@ -150,41 +214,3 @@ DataGrain dataGrain = new DataGrain.Builder("tab_car")
       .build()
   );
 ```
-
-## Statement shaping
-For every data grain, you could shape statement as you like.
-
-```java
-DataGrain dataGrain = new DataGrain.Builder("tab_car")
-  .put("car_name", "$99$")
-  .shapeStatement(
-    (dataGrain) -> {
-      PreparedStatement preparedStatement = CurrentThreadContext.getConnection().prepareStatement(
-        "INSERT INTO tab_car VALUES(?, ?, ?)"
-      );
-      preparedstatement.setString(1, rowData.get("car_name").as(String.class));
-      return preparedStatement;
-    }
-  )
-  .build()
-```
-
-## Context access
-For any data grain/decoration lazy processing, you may use context to access current conext information(by Thread Local), for example: database connection
-
-* **Do not release any resource in context**
-
-```java
-import idv.mikelue.context.CurrentThreadContext;
-
-public class RetrieveIdOfLastAddedData implements DataGrainDecorator {
-  @Override
-  public DataGrainBuilder decorate(DataGrain dataGrain)
-  {
-    Connection conn = CurrentThreadContext.getConnection();
-
-    /* Get last added id of row */
-  }
-}
-```
-
