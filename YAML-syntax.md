@@ -1,11 +1,51 @@
 **Drafting**
 
-## Why choose YAML as sample data for testing
-1. The format could be edit by any of your favor editors.
-1. The format could be maintained in VCS.
-1. The [alias](http://yaml.org/spec/1.1/#alias/information%20model) of YAML, which benefits editing data of PK and FK.
+* Why choose YAML as sample data for testing:
+    1. The format could be edit by any of your favor editors.
+    1. The format could be maintained in VCS.
+    1. The [alias](http://yaml.org/spec/1.1/#alias/information%20model) of YAML, which benefits editing data of PK and FK.
+
+## TOC
+* Document structure
+  1. [Quick example](#quick-example)
+  1. [Document tags](#tags)
+  1. [Document structure](#structure)
+* Structure Detail
+  1. [_config_](#_config_)
+  1. [!sql!table](#sqltable)
+    1. [Simple definition](#simple-definition)
+    1. [Complex definition](#complex-definition)
+    1. [Inject value by lambda expression](#inject-value-by-lambda-expression)
+  1. [!sql!statement](#sqlstatement)
+* Data Types
+  1. [Scalar types](#scalar-types)
+  1. [Special types](#special-types)
 
 ## Document
+### Quick example
+```yaml
+%TAG !dbtype! !jdbc:type,1.8:
+%TAG !jvalue! !jdata-unit-test:value,1.0:
+%TAG !sql! !sql:default,1.0:
+
+---
+_config_ : {
+    build_operations: [INSERT],
+    clean_operations: [DELETE]
+}
+
+- !sql!table tab_1 : [
+  # With column name
+  { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
+  # Without column name
+  [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
+]
+
+- !sql!statement
+  INSERT INTO tab_1(col_1, col_2, col_3)
+  VALUES(10, '3323', 20)
+```
+
 ### Tags
 Every document should define namespace(tag) of YAML:
 ```yaml
@@ -20,54 +60,13 @@ Every document should define namespace(tag) of YAML:
 # Data definitions in another document...
 
 ```
-
 ### Structure
 A document is defined by:
   1. `_config_`(optional) - Configuration for processing of data defined in this document
   1. `!sql!table`(multiple) - Data definitions
   1. `!sql!statement`(multiple) - Native SQL statement if you like to execute SQL to database directly
 
-### Operations of data
-  * For some operations, such as `UPDATE` or `DELETE`, the engine would look for the most sensible key of the table to indicate target row to be modified or removed.
-  * The priority of looking for key of table: [Key of row](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#key-of-row)
-
-### Data Types
-See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#data-types-between-sql-and-yaml)
-
-#### Scalar Type
-| YAML Type   | Accept type of JDBC                                                             | Misc                         |
-|-------------|---------------------------------------------------------------------------------|------------------------------|
-| !!binary    | BINARY, BLOB, LONGVARBINARY, VARBINARY                                          | *1 as base64 |
-| !!bool      | BIT, BOOLEAN,<br>TINYINT, SMALLINT, INTEGER, BIGINT,<br>DECIMAL, NUMERIC, REAL,<br>DOUBLE, FLOAT | True - 1<br>False - 0           |
-| !!float     | DECIMAL, DOUBLE, FLOAT, REAL, NUMERIC                                           | *1           |
-| !!int       | TINYINT, SMALLINT, INTEGER, BIGINT,<br> NUMERIC, DECIMAL, REAL,<br> DOUBLE, FLOAT                           | *1           |
-| !!null      | any type                                                                           |                              |
-| !!str       | CHAR, VARCHAR, LONGVARCHAR,<br> NCHAR, NVARCHAR, LONGNVARCHAR,<br> CLOB, NCLOB          |                              |
-| !!timestamp | DATE, TIME, TIMESTAMP                                                           | *1          |
-
-`*1` - Could be converted to text-type of SQL
-
-#### Special Type
-**ARRAY**
-
-**DISTINCT**
-
-**JAVA_OBJECT**
-
-**OTHER**
-
-**REF**
-
-**REF_CURSOR**
-
-**ROWID**
-
-**SQLXML**
-
-**STRUCT**
-
-**TIME_WITH_TIMEZONE**
-
+## Structure detail
 ### `_config`_
 The configuration for data processing.
 
@@ -76,6 +75,7 @@ The configuration for data processing.
     * **INSERT** - Use **INSERT INTO** statement of SQL to process data
     * **UPDATE** - Use **UPDATE <table_name>** statement of SQL to process data
     * **DELETE** - Use **DELETE <table_name>** statement of SQL to process data, **WHERE** expression would be used
+        * The priority of looking for key of table: [Key of row](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#key-of-row)
     * **DELETE_ALL** - Use **DELETE <table_name>** statement of SQL to process data(without **WHERE** condition)
     * **TRUNCATE_TABLE** - Use **TRUNCATE TABLE <table_name>** statement of SQL to process data
     * **REFRESH** - If the **UPDATE <table_name>** has no effect, this operation would use **INSERT INTO** statement to process data
@@ -85,10 +85,6 @@ The configuration for data processing.
   1. value domain:
     * Is same as `build_operations`
   1. default value: `DELETE`
-* `times`(**`!!int`**): Execute the data operation over multiple times
-  1. default value: 1
-* `batch`(**`!!bool`**): Use the function of JDBC by batching
-  1. default value: `false`
 * `transaction`(**`!!bool`**): Use the transaction function of JDBC for processing data
   1. value domain:
     * `true` - Use transaction
@@ -102,8 +98,6 @@ The configuration for data processing.
 - _config_ : {
     build_operations: [ "REFRESH" ],
     clean_operations: [ "DELETE" ],
-    times: 1,
-    batch: false,
     transaction: false,
     transaction_isolation: "REPEATABLE_READ"
 }
@@ -132,9 +126,6 @@ You can use complex definition to:
   1. Set default usage of key to target row to be updated or removed
 
 * `_config_` - The configuration section for this table
-  * `build_operations`(**`!!seq`**): As same as the configuration of document-level, but this would override the value defined before
-  * `clean_operations`(**`!!seq`**): As same as the configuration of document-level, but this would override the value defined before
-  * `times`(**`!!int`**): As same as the configuration of document-level, but this would override the value defined before
   * `key`(**`!!seq`**): defines the key used to target row
   * `columns`(**`!!seq`**): defines the default sequence of columns for data without column name
 * `_data_` - The data section for this table, as **`!!seq`** of YAML, see simple definition
@@ -142,9 +133,6 @@ You can use complex definition to:
 ```yaml
 - !sql!table tab_2 : {
     _config_ : {
-        build_operations: [ "REFRESH" ],
-        clean_operations: [ "DELETE" ],
-        times: 1,
         key: [ "id_1", "id_2" ],
         columns: [ "col_1", "col_2", "col_3", "col_4" ]
     },
@@ -156,11 +144,10 @@ You can use complex definition to:
 }
 ```
 
-#### Inject/Build value of column
-The engine supports the value of column from injection, which could be the pre-defined Java class, instance, or variable.
+#### Inject value by lambda expression
+The engine supports the value of column from lambda expression([java.util.function.Supplier](https://docs.oracle.com/javase/8/docs/api/java/util/function/Supplier.html)).
 
-* `!jdata-unit-test:value,1.0:function` - The function name instance of interface `idv.mikelue.jdut.value.ValueFunction`, which is registered into `idv.mikelue.jdut.value.ValueFactory`
-* `!jdata-unit-test:value,1.0:varname` - The value would be injected by `idv.mikelue.jdut.value.ValueFactory#getVariable`
+* `!jdata-unit-test:value,1.0:function` - The name which is registered with a instance of `java.util.function.Supplier`
 
 ```yaml
 %TAG !dbtype! !jdbc:type,1.8:
@@ -170,10 +157,16 @@ The engine supports the value of column from injection, which could be the pre-d
 ---
 !sql!table tabl_3 : [
   {
-    col_2: !jvalue!function "function_name",
-    col_3: !jvalue!var "var_name"
+    col_2: !jvalue!function "value_1",
   }
 ]
+```
+
+```java
+YamlLoader.build(
+    builder -> builder
+        .putFunction("value_1", () -> 30);
+);
 ```
 
 ### !sql!statement
@@ -186,9 +179,28 @@ The engine supports the value of column from injection, which could be the pre-d
   VALUES(10, '3323', 20)
 ```
 
-## Examples
+### Data Types
+See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#data-types-between-sql-and-yaml)
 
-### Simple data definitions
+#### Scalar Types
+| YAML Type   | Accept type of JDBC                                                             | Misc                         |
+|-------------|---------------------------------------------------------------------------------|------------------------------|
+| !!binary    | BINARY, BLOB, LONGVARBINARY, VARBINARY                                          | *1 as base64 |
+| !!bool      | BIT, BOOLEAN,<br>TINYINT, SMALLINT, INTEGER, BIGINT,<br>DECIMAL, NUMERIC, REAL,<br>DOUBLE, FLOAT | True - 1<br>False - 0           |
+| !!float     | DECIMAL, DOUBLE, FLOAT, REAL, NUMERIC                                           | *1           |
+| !!int       | TINYINT, SMALLINT, INTEGER, BIGINT,<br> NUMERIC, DECIMAL, REAL,<br> DOUBLE, FLOAT                           | *1           |
+| !!null      | any type                                                                           |                              |
+| !!str       | CHAR, VARCHAR, LONGVARCHAR,<br> NCHAR, NVARCHAR, LONGNVARCHAR,<br> CLOB, NCLOB          |                              |
+| !!timestamp | DATE, TIME, TIMESTAMP                                                           | *1          |
+
+`*1` - Could be converted to text-type of SQL
+
+#### Special Types
+**ARRAY**, **DISTINCT**, **JAVA_OBJECT**, **OTHER**, **REF**, **REF_CURSOR**, **ROWID**, **SQLXML**, **STRUCT**, **TIME_WITH_TIMEZONE**
+
+### Examples
+
+#### Simple data definitions
 ```yaml
 %TAG !dbtype! !jdbc:type,1.8:
 %TAG !jvalue! !jdata-unit-test:value,1.0:
@@ -212,4 +224,3 @@ The engine supports the value of column from injection, which could be the pre-d
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
-
