@@ -6,10 +6,10 @@
     1. The [alias](http://yaml.org/spec/1.1/#alias/information%20model) of YAML, which benefits editing data of PK and FK.
 
 ## TOC
-* Document structure
+* YAML Document
   1. [Quick example](#quick-example)
-  1. [Document tags](#tags)
-  1. [Document structure](#structure)
+  1. [tags](#tags)
+  1. [structure](#structure)
 * Structure Detail
   1. [_config_](#_config_)
   1. [!sql!table](#sqltable)
@@ -18,6 +18,7 @@
     1. [Inject value by lambda expression](#inject-value-by-lambda-expression)
   1. [!sql!statement](#sqlstatement)
 * Data Decoration
+  1. [Example of data decoration](#example-of-data-decoration)
 * Data Types
   1. [Scalar types](#scalar-types)
   1. [Special types](#special-types)
@@ -86,7 +87,7 @@ The configuration for data processing.
   1. value domain:
     * Is same as `build_operations`
   1. default value: `DELETE`
-* `decorator` - The name of decorator for data grain
+* `decorator` - The name of decorator for every data grain
 * `transaction`(**`!!bool`**): Use the transaction function of JDBC for processing data
   1. value domain:
     * `true` - Use transaction
@@ -100,6 +101,7 @@ The configuration for data processing.
 - _config_ : {
     build_operations: [ "REFRESH" ],
     clean_operations: [ "DELETE" ],
+    decorator: "decorator_name",
     transaction: false,
     transaction_isolation: "REPEATABLE_READ"
 }
@@ -181,10 +183,31 @@ YamlLoader.build(
   VALUES(10, '3323', 20)
 ```
 
-### Data Types
+## Data Decoration
+
+### Example of data decoration
+```yaml
+- _config_ : {
+    decorator: "coffee_decorate",
+}
+```
+
+```java
+YamlLoader.build(
+    builder -> builder
+        .putDecorate(
+            "value_1",
+            (tableDef, data) -> {
+                /* Your decoration of data grain */
+            }
+        );
+);
+```
+
+## Data Types
 See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#data-types-between-sql-and-yaml)
 
-#### Scalar Types
+### Scalar Types
 | YAML Type   | Accept type of JDBC                                                             | Misc                         |
 |-------------|---------------------------------------------------------------------------------|------------------------------|
 | !!binary    | BINARY, BLOB, LONGVARBINARY, VARBINARY                                          | *1 as base64 |
@@ -197,12 +220,12 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 
 `*1` - Could be converted to text-type of SQL
 
-#### Special Types
+### Special Types
 **ARRAY**, **DISTINCT**, **JAVA_OBJECT**, **OTHER**, **REF**, **REF_CURSOR**, **ROWID**, **SQLXML**, **STRUCT**, **TIME_WITH_TIMEZONE**
 
-### Examples
+## Examples
 
-#### Simple data definitions
+### Simple data definitions
 ```yaml
 %TAG !dbtype! !jdbc:type,1.8:
 %TAG !jvalue! !jdata-unit-test:value,1.0:
