@@ -6,22 +6,22 @@ You may override your own vender-specific operations.
 
 VenderOperationFacotry.register(
     /**
-     * Implement the lambda expression which is called for selection of operation.
+     * Use java.util.function.BiPredicate<java.sql.DatabaseMetaData, DataOperation> to
+     * confirm whether or not to use your operation
      */
-    (java.sql.DatabaseMetaData databaseMetaData, currentOperation) -> {
-        if (databaseMetaData.getDriverName().contains("oracle.jdbc")) {
-            /**
-             * Override insert operation of pre-defined one
-             */
-            if (currentOperation.equals(DataGrainOperations.INSERT)) {
-                return (conn, dataRows) -> {
-                };
-            }
-        }
-
-        // Nothing changed
-        return currentOperation;
+    (databaseMetaData, currentOperation) ->
+        databaseMetaData.getDriverName().contains("oracle.jdbc") &&
+        currentOperation.equals(DataGrainOperations.INSERT),
+    // :~)
+    /**
+     * Overriding operation
+     */
+    (conn, dataRows) -> {
+        /* Your implementation of operation */
     }
+    // :~)
 )
 
 ```
+
+**The first matched predicte would be selected for the vender-specific operation**
