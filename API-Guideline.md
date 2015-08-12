@@ -1,216 +1,66 @@
-## Build/Clean data by low-level JDBC API
-```java
-package idv.mikelue.jdut.core;
-
-@FunctionalInterface
-public interface DataSourceDataShape extends Consumer<DataSource> {
-  public void acceptDataSource(DataSource dataSource) throws SQLException;
-}
-
-```
-
-```java
-/**
- * By DataSourceConsumer
- */
-dataProcessor.buildData(
-  (DataSource dataSource)-> {}
-);
-
-try {
-  /* Testing code of yours */
-} finally {
-  /**
-   * By DataSourceConsumer
-   */
-  dataProcessor.cleanData(
-      (DataSource dataSource)-> {}
-  );
-}
-```
-
-## Builds data pile by API
-DataGrain - The minimal data unit to be processed, which like a row of table.
-  1. Mandate information - table name, column name, and act type
-  2. Optional information - Column type
-
+## Builds data by API
 ```java
 import idv.mikelue.jdut.datagrain.*;
 import idv.mikelue.jdut.operate.ActTypes;
 import java.sql.Types;
 
 DataGrain dataGrainByDefine = DataGrain.build(
-  builder -> builder
-    .table("tab_1")
-    .put("car_id", 1)
-    .put("car_name", "GTK-001")
-    .put("car_type", 1, Types.TINYINT) // With dedicated typing
-    /**
-     * Lazy building for data of cell
-     */
-    .put("car_name",
-      () -> "A" + "B"
-    )
-    .operateOnBuild(INSERT)
-    .operateOnClean(DELETE)
-    // :~)
+    tableDef, data -> {
+        /**
+         * Defines the table meta-data
+         */
+        tableDef
+            .name("tab_1") // Mandatory
+            .keys("col_1", "col_2") // Used by DELETE operation
+            .column("col_1") // Defines column name
+            .column("col_2", Types.CHAR) // Defines column name and override data type of auto-inspected schema
+            .column("col_3", Types.CHAR, defaultValue) // Defines with default value
+            .column("col_4", Types.CHAR, () -> { return 20; }); // Default value as lambda expression
+        // :~)
+
+        /**
+         * Adds data
+         */
+        data.row(1, "V1", "V2"); // Sequence of value by defined schema
+        data.row(
+            data.cellValue("col_1", 2),
+            data.cellValue("col_2", "V1-1"),
+            data.cellValue("col_3", "V3-1"),
+            data.cellValue("col_3", () -> { return "String" }) // Assigen value of column by lambda expression
+        );
+        // :~)
+    }
 )
-DataGrain dataGrainByJdbc = DataGrain.build(
-  builder -> builder
-    .put("car_id", 1)
-    .put("car_name", "GTK-001")
-    .put("car_type", 1, Types.TINYINT) // With dedicated typing
-    .operateOnBuild(
-      JdbcContext.<PreparedStatement>.build(
-        builder -> builder
-          .creator(
-            context -> {
-              context.getJdbcObject().prepareStatement(
-                "INSERT INTO tab_a(col_1, col_2) VALUES(?, ?)",
-                Statement.RETURN_GENERATED_KEYS
-              )
-            }
-          )
-          .executor(
-              context -> {
-                PreparedStatement stat = context.getJdbcObject();
-
-                stat.setString(1, context.getDataGrain().<String>getValue("car_id"));
-                stat.setInt(2, context.getDataGrain().<Integer>getValue("car_weight"));
-                stat.setInt(3, context.getDataGrain().<Integer>getValue("car_size"));
-                stat.executeUpdate();
-
-                try (
-                  ResultSet generatedKeys = statement.getGeneratedKeys()
-                ) {
-                  generatedKeys.next();
-                  context.setAttribute("added_id", generatedKeys.getLong(1));
-                }
-              }
-          )
-      )
-    )
-    .operateOnClean(
-      JdbcContext.<Statement>.build(
-        builder -> builder
-          .creator(JdbcObjCreatorByConnection::creatorOfStatement)
-          .executor(
-              context -> {
-                Statement stat = context.getJdbcObject();
-                stat.executeUpdate(1, "DELETE FROM tab_a WHERE id = " + context.getAttribute("added_id"));
-              }
-          )
-    )
-)
-
-DataGrainPile dataGrainPile_1 = DataGrainPile.build(
-  builder -> builder
-    .add(dataGrainByDefine)
-    .add(dataGrainByJdbc)
-    .batch(
-      builder -> builder
-        .operateOnBuild(
-          JdbcContext.<PreparedStatement>.build(
-            builder -> builder
-              .creator(
-                context -> {
-                  context.getJdbcObject().prepareStatement(
-                    "INSERT INTO tab_a(col_1, col_2) VALUES(?, ?)"
-                  )
-                }
-              )
-              .executor(
-                  context -> {
-                    PreparedStatement stat = context.getJdbcObject();
-
-                    stat.setString(1, context.getDataGrain().<String>getValue("car_id"));
-                    stat.setInt(2, context.getDataGrain().<Integer>getValue("car_weight"));
-                    stat.setInt(3, context.getDataGrain().<Integer>getValue("car_size"));
-                    stat.addBatch();
-                  }
-              )
-          )
-        )
-    )
-);
-
-DataGrainPile dataGrainPile_2 = DataGrainPile.build(
-  builder -> builder
-    .add(dataGrainByDefine)
-    .add(dataGrainByJdbc)
-    .operateOnBuild(INSERT)
-    .operateOnClean(DELETE)
-    .match
-    .batch()
-);
-
-NativeSql nativeSql_1 = nativeSql.build(
-  builder -> builder
-    .operateOnClean(
-      JdbcContext.execute("DELETE FROM tab_a2");
-    )
-);
-
-DataContext dataContext = DataContext.build(
-  builder -> builder
-    .add(dataGrainPile_1)
-    .add(dataGrainPile_2)
-    .add(nativeSql)
-    /**
-     * Lazy building for data grain
-     */
-    .add(
-      () -> DataGrain.build()
-        .put("car_id", 1)
-        .put("car_name", "GTK-001")
-        .put("car_type", 1, Types.TINYINT) // With dedicated typing
-        .operate(ActTypes.INSERT)
-        .build()
-    )
-    // :~)
-);
 
 /**
- * Set-up the boundary of transaction into conductor
+ * This conductor would load schema of database to complement the complete information of column.
  */
-DataConductor dataConductor = DataConductor.build(
-  builder -> builder
-    .add(dataContext_1) // default configuration of conduct for data
-    .add(
-      dataContext_2,
-      DataConductor.Config.build(
-        builder -> builder
-          .transaction(true)
-          .transactionIsolation(java.sql.Connection.TRANSACTION_REPEATABLE_READ)
-      )
-    )
-)
-
-DataProcessor dataProcessor = new DataProcessor(dataSource);
-dataProcessor.buildData(dataConductor::buildData);
-
-try {
-  /* Testing code of yours */
-} finally {
-  dataProcessor.cleanData(dataConductor::cleanData);
-}
+DataConductor dataConductor = DataConductor.build(dataSource);
+dataConductor.conduct(dataGrainByDefine, DataGrainOperation.INSERT);
 ```
 
-## Decoration of data grain
-You may decorate data before building of SQL or after execution(assume success) of SQL.
+## Decorate data grain
+* You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
+```java
+DataGrainDecorate dataGrainDecorate = (tableDef, data) -> {
+    /* Your decoration of data grain */
+}
+
+DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
+```
+
+## Build/Clean data by low-level JDBC API
+* You could implement(lambda expression) the functional interface of `DataRowsOperator` to build your own JDBC usage.
 
 ```java
-import idv.mikelue.jdut.datagrain.*;
-import idv.mikelue.jdut.datagrain.decorate.*;
-
-DataGrain dataGrain = new DataGrain.Builder("tab_car")
-  .put("car_id", "$var_1$")
-  .put("car_name", "$99$")
-  .build()
-  .beforeAs(
-    new ReplaceDataGrainDecorator.build()
-      .put("$var_1$", "abc")
-      .put("$var_2$", "def")
-      .build()
-  );
+/**
+ * By DataSourceConsumer
+ */
+dataConductor.conduct(
+  // As DataRowsOperation(or DataRowOperation)
+  (connection, dataRows) -> {
+    /* You JDBC implementation */
+  },
+  dataGrain
+);
 ```
