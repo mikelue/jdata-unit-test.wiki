@@ -1,4 +1,16 @@
+## TOC
+* Builds data by API
+    1. [By general](#general)
+    2. [By low level](#low-level)
+* Data grain decoration
+    1. [General decorate](#decorate-data-grain)
+    1. [Multiple decoration](#multiple-decoration-of-data-grain)
+* Data operation
+    1. [By transaction](#operate-data-by-transaction)
+
 ## Builds data by API
+
+### General
 ```java
 import idv.mikelue.jdut.datagrain.*;
 import idv.mikelue.jdut.operate.ActTypes;
@@ -39,7 +51,25 @@ DataConductor dataConductor = DataConductor.build(dataSource);
 dataConductor.conduct(dataGrainByDefine, DataGrainOperation.INSERT);
 ```
 
-## Decorate data grain
+### Low level
+* You could implement(lambda expression) the functional interface of `DataRowsOperator` to build your own JDBC usage.
+
+```java
+/**
+ * By DataSourceConsumer
+ */
+dataConductor.conduct(
+    // As DataRowsOperation(or DataRowOperation)
+    (connection, dataRows) -> {
+        /* You JDBC implementation */
+    },
+    dataGrain
+);
+```
+
+## Data grain decoration
+
+### Decorate data grain
 * You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
 ```java
 DataGrainDecorate dataGrainDecorate = (tableDef, data) -> {
@@ -49,18 +79,33 @@ DataGrainDecorate dataGrainDecorate = (tableDef, data) -> {
 DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 ```
 
-## Build/Clean data by low-level JDBC API
-* You could implement(lambda expression) the functional interface of `DataRowsOperator` to build your own JDBC usage.
+### Multiple decoration of data grain
+* You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
+```java
+DataGrainDecorate dataGrainDecorate_1 = (tableDef, data) -> {
+    /* Your decoration...*/
+}
+DataGrainDecorate dataGrainDecorate_2 = (tableDef, data) -> {
+    /* Your decoration...*/
+}
 
+DataGrain decoratedDataGrain = DataGrainDecoration.chain(
+    dataGrainDecorate_1, dataGrainDecorate_2
+).decorate(dataGrain);
+```
+
+## Data operation
+
+### Operate data by transaction
 ```java
 /**
  * By DataSourceConsumer
  */
 dataConductor.conduct(
-  // As DataRowsOperation(or DataRowOperation)
-  (connection, dataRows) -> {
-    /* You JDBC implementation */
-  },
-  dataGrain
+    DataGrainOperation.INSERT
+        .compose(
+            DataGrainOperation.buildTransactional()
+        ),
+    dataGrain
 );
 ```
