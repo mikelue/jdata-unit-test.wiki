@@ -17,6 +17,7 @@
     1. [Complex definition](#complex-definition)
     1. [Inject value by lambda expression](#inject-value-by-lambda-expression)
   1. [!sql!statement](#sqlstatement)
+* Data Decoration
 * Data Types
   1. [Scalar types](#scalar-types)
   1. [Special types](#special-types)
@@ -85,6 +86,7 @@ The configuration for data processing.
   1. value domain:
     * Is same as `build_operations`
   1. default value: `DELETE`
+* `decorator` - The name of decorator for data grain
 * `transaction`(**`!!bool`**): Use the transaction function of JDBC for processing data
   1. value domain:
     * `true` - Use transaction
