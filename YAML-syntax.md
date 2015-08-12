@@ -17,6 +17,8 @@
     1. [Complex definition](#complex-definition)
     1. [Inject value by lambda expression](#inject-value-by-lambda-expression)
   1. [!sql!statement](#sqlstatement)
+* Customize building/clean operation
+    1. [Customize operation](#customize-operation)
 * Data Decoration
   1. [Example of data decoration](#example-of-data-decoration)
 * Data Types
@@ -32,8 +34,8 @@
 
 ---
 _config_ : {
-    build_operations: [INSERT],
-    clean_operations: [DELETE]
+    build_operation: "INSERT",
+    clean_operation: "DELETE"
 }
 
 - !sql!table tab_1 : [
@@ -72,7 +74,7 @@ A document is defined by:
 ### `_config`_
 The configuration for data processing.
 
-* `build_operations`(**`!!seq`**): The operations for building data, could be multiple operations(executed in sequence defined)
+* `build_operation`(**`!!seq`**): The operation for building data.
   1. value domain:
     * **INSERT** - Use **INSERT INTO** statement of SQL to process data
     * **UPDATE** - Use **UPDATE <table_name>** statement of SQL to process data
@@ -83,9 +85,9 @@ The configuration for data processing.
     * **REFRESH** - If the **UPDATE <table_name>** has no effect, this operation would use **INSERT INTO** statement to process data
     * **NONE** - Do nothing
   1. default value: `REFRESH`
-* `clean_operations`(**`!!seq`**): The operations for cleaning data, could be multiple operations(executed in sequence defined)
+* `clean_operation`(**`!!seq`**): The operation for cleaning data.
   1. value domain:
-    * Is same as `build_operations`
+    * Is same as `build_operation`
   1. default value: `DELETE`
 * `decorator` - The name of decorator for every data grain
 * `transaction`(**`!!bool`**): Use the transaction function of JDBC for processing data
@@ -99,8 +101,8 @@ The configuration for data processing.
 
 ```yaml
 - _config_ : {
-    build_operations: [ "REFRESH" ],
-    clean_operations: [ "DELETE" ],
+    build_operation: [ "REFRESH" ],
+    clean_operation: [ "DELETE" ],
     decorator: "decorator_name",
     transaction: false,
     transaction_isolation: "REPEATABLE_READ"
@@ -181,6 +183,27 @@ YamlLoader.build(
 - !sql!statement
   INSERT INTO tab_1(col_1, col_2, col_3)
   VALUES(10, '3323', 20)
+```
+
+## Customize building/clean operation
+
+### Customize operation
+```yaml
+- _config_ {
+    build_operation: "insert_and_check"
+}
+```
+
+```java
+YamlLoader.build(
+    builder -> builder
+        .putOperation(
+            "insert_and_check",
+            (connection, dataRows) -> {
+                /* Your JDBC operations */
+            }
+        );
+);
 ```
 
 ## Data Decoration
