@@ -4,9 +4,10 @@
     2. [By low level](#low-level)
 * Data grain decoration
     1. [General decorate](#decorate-data-grain)
-    1. [Multiple decoration](#multiple-decoration-of-data-grain)
+    1. [Multiple decoration(chaining)](#chaining-of-data-grain-decoration)
 * Data operation
     1. [By transaction](#operate-data-by-transaction)
+    1. [Composition of operations](#composition-of-operations)
 
 ## Builds data by API
 
@@ -79,8 +80,9 @@ DataGrainDecorate dataGrainDecorate = (tableDef, data) -> {
 DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 ```
 
-### Multiple decoration of data grain
-* You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
+### Chaining of data grain decoration
+* You could use method of `DataGrainDecoration.chain()` to chain multiple decorations.
+
 ```java
 DataGrainDecorate dataGrainDecorate_1 = (tableDef, data) -> {
     /* Your decoration...*/
@@ -89,9 +91,7 @@ DataGrainDecorate dataGrainDecorate_2 = (tableDef, data) -> {
     /* Your decoration...*/
 }
 
-DataGrain decoratedDataGrain = DataGrainDecoration.chain(
-    dataGrainDecorate_1, dataGrainDecorate_2
-).decorate(dataGrain);
+DataGrainDecoration chainedDecorate = dataGrainDecorate_1.chain(dataGrainDecorate_2);
 ```
 
 ## Data operation
@@ -108,4 +108,14 @@ dataConductor.conduct(
         ),
     dataGrain
 );
+```
+## Composition of operations
+You could composite operations as your interception of data operation.
+
+```java
+DataGrainOperation spectialInsert =
+    DataGrainOperation.INSERT
+        .compose(
+            (conn, dataRows) -> {}
+        );
 ```
