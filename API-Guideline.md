@@ -102,11 +102,10 @@ DataGrainDecoration chainedDecorate = dataGrainDecorate_1.chain(dataGrainDecorat
  * By DataSourceConsumer
  */
 dataConductor.conduct(
-    DataGrainOperation.INSERT
-        .compose(
-            DataGrainOperation.buildTransactional()
-        ),
-    dataGrain
+    DataGrainOperation.surrounding(
+        DataGrainOperation.INSERT,
+        DataGrainOperation.buildTransactional()
+    )
 );
 ```
 ## Composition of operations
@@ -114,8 +113,14 @@ You could composite operations as your interception of data operation.
 
 ```java
 DataGrainOperation spectialInsert =
-    DataGrainOperation.INSERT
-        .compose(
-            (conn, dataRows) -> {}
-        );
+    DataGrainOperation.surrounding(
+        DataGrainOperation.INSERT,
+        f -> (conn, dataRows) -> {
+            /* Your surrounding before the calling of surrounded operation */
+
+            f.operate(conn, dataRows)
+
+            /* Your surrounding after the calling of surrounded operation */
+        };
+    )
 ```
