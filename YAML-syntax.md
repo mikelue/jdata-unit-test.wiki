@@ -1,5 +1,3 @@
-**Drafting**
-
 * Why choose YAML as sample data for testing:
     1. The format could be edit by any of your favor editors.
     1. The format could be maintained in VCS.
@@ -48,6 +46,8 @@ _config_ : {
 - !sql!statement
   INSERT INTO tab_1(col_1, col_2, col_3)
   VALUES(10, '3323', 20)
+
+- !sql!jdbc "func_1"
 ```
 
 ### Tags
@@ -169,7 +169,7 @@ The engine supports the value of column from lambda expression([java.util.functi
 ```
 
 ```java
-YamlLoader.build(
+YamlConductor.build(
     builder -> builder
         .putFunction("value_1", () -> 30);
 );
@@ -185,6 +185,26 @@ YamlLoader.build(
   VALUES(10, '3323', 20)
 ```
 
+### !sql!jdbc
+You could register implementation of **`JdbcVoidFunction<Connection>`** to execute customied code of JDBC.
+
+```yaml
+- !sql!jdbc "func_1"
+```
+
+```java
+YamlConductor.build(
+    builder -> builder
+        .putJdbcFunction(
+            "func_1",
+            (connection) -> {
+                /* Your JDBC operations */
+            }
+        );
+);
+```
+
+
 ## Customize building/clean operation
 
 ### Customize operation
@@ -195,7 +215,7 @@ YamlLoader.build(
 ```
 
 ```java
-YamlLoader.build(
+YamlConductor.build(
     builder -> builder
         .putOperation(
             "insert_and_check",
@@ -216,7 +236,7 @@ YamlLoader.build(
 ```
 
 ```java
-YamlLoader.build(
+YamlConductor.build(
     builder -> builder
         .putDecorate(
             "value_1",
