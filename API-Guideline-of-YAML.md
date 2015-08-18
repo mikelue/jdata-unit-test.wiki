@@ -12,6 +12,10 @@ YamlConductor yamlConductor = YamlConductor.build(
         .putDecorate(
             "[V1]",
             (tableDef, dataRows) -> { /* Your data decoration */ }
+        )
+        .putJdbcFunction(
+            "func_1",
+            connection -> { /* Your code of JDBC */ }
         );
 );
 
