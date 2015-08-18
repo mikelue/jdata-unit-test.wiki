@@ -1,1 +1,1 @@
-**Check TOC of right side**
+**Check _PAGES_ of right side**
