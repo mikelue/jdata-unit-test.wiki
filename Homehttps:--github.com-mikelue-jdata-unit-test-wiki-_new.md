@@ -6,7 +6,7 @@ JData Unit Test is an idea for unit test of relational-database, inspired by [Db
 
 ## API Guideline
 * [Using with Java API](https://github.com/mikelue/jdata-unit-test/wiki/API-Guideline)
-* [Using YAML with Java API]()
+* [Using YAML with Java API](https://github.com/mikelue/jdata-unit-test/wiki/API-Guideline-of-YAML)
 
 ## YAML
 * [YAML syntax for testing data](https://github.com/mikelue/jdata-unit-test/wiki/YAML-syntax)
