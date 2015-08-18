@@ -25,7 +25,7 @@ Use of SQL `INSERT <table_name>`, directly.
 1. Use of SQL `DELETE FROM <table_name>`, directly.
 
 ### REFRESH
-1. Get the data, if the data is existing, then updates the data
+1. Gets the data, if the data is existing, then updates the data
 1. Otherwise, inserts the data
 
 ### TRUNCATE
