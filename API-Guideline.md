@@ -1,7 +1,7 @@
 ## TOC
 * Builds data by API
     1. [By general](#general)
-    2. [Aggregation](#aggregate-data-grains)
+    2. [Aggregation](#aggregates-data-grains)
     3. [By low level](#low-level)
 * Data grain decoration
     1. [General decorate](#decorate-data-grain)
@@ -134,3 +134,4 @@ DataGrainOperation spectialInsert =
         };
     )
 ```
+
