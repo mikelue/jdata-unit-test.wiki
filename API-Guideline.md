@@ -18,11 +18,11 @@ import idv.mikelue.jdut.operate.ActTypes;
 import java.sql.Types;
 
 DataGrain dataGrainByDefine = DataGrain.build(
-    tableDef, data -> {
+    tableDefinition, dataBuilder -> {
         /**
          * Defines the table meta-data
          */
-        tableDef
+        tableDefinition
             .name("tab_1") // Mandatory
             .keys("col_1", "col_2") // Used by DELETE operation
             .column("col_1") // Defines column name
@@ -34,12 +34,12 @@ DataGrain dataGrainByDefine = DataGrain.build(
         /**
          * Adds data
          */
-        data.row(1, "V1", "V2"); // Sequence of value by defined schema
-        data.row(
-            data.cellValue("col_1", 2),
-            data.cellValue("col_2", "V1-1"),
-            data.cellValue("col_3", "V3-1"),
-            data.cellValue("col_3", () -> { return "String" }) // Assigen value of column by lambda expression
+        dataBuilder.addRow(1, "V1", "V2"); // Sequence of value by defined schema
+        dataBuilder.addRow(
+            dataBuilder.cellValue("col_1", 2),
+            dataBuilder.cellValue("col_2", "V1-1"),
+            dataBuilder.cellValue("col_3", "V3-1"),
+            dataBuilder.cellValue("col_3", () -> { return "String" }) // Assigen value of column by lambda expression
         );
         // :~)
     }
@@ -73,7 +73,7 @@ dataConductor.conduct(
 ### Decorate data grain
 * You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
 ```java
-DataGrainDecorate dataGrainDecorate = (tableDef, data) -> {
+DataGrainDecorate dataGrainDecorate = (tableDef, dataBuilder) -> {
     /* Your decoration of data grain */
 }
 
@@ -84,10 +84,10 @@ DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 * You could use method of `DataGrainDecoration.chain()` to chain multiple decorations.
 
 ```java
-DataGrainDecorate dataGrainDecorate_1 = (tableDef, data) -> {
+DataGrainDecorate dataGrainDecorate_1 = (tableDef, dataBuilder) -> {
     /* Your decoration...*/
 }
-DataGrainDecorate dataGrainDecorate_2 = (tableDef, data) -> {
+DataGrainDecorate dataGrainDecorate_2 = (tableDef, dataBuilder) -> {
     /* Your decoration...*/
 }
 
