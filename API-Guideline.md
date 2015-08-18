@@ -62,7 +62,7 @@ dataConductor.conduct(dataGrainByDefine, DataGrainOperation.INSERT);
 dataConductor.conduct(
     // As DataRowsOperation(or DataRowOperation)
     (connection, dataRows) -> {
-        /* You JDBC implementation */
+        /* Your JDBC implementation */
     },
     dataGrain
 );
