@@ -1,7 +1,8 @@
 ## TOC
 * Builds data by API
     1. [By general](#general)
-    2. [By low level](#low-level)
+    2. [Aggregation](#aggregate-data-grains)
+    3. [By low level](#low-level)
 * Data grain decoration
     1. [General decorate](#decorate-data-grain)
     1. [Multiple decoration(chaining)](#chaining-of-data-grain-decoration)
@@ -51,14 +52,19 @@ DataGrain dataGrainByDefine = DataGrain.build(
 DataConductor dataConductor = DataConductor.build(dataSource);
 dataConductor.conduct(dataGrainByDefine, DataGrainOperation.INSERT);
 ```
+### Aggregates data grains
+```java
+// dg_1 - The object of DataGrain
+// dg_2 - Another object of DataGrain
+
+// The data of dg_1 with data of dg_2....
+DataGrain aggregatedDataGrins = dg_1.aggregate(dg_2);
+```
 
 ### Low level
 * You could implement(lambda expression) the functional interface of `DataRowsOperator` to build your own JDBC usage.
 
 ```java
-/**
- * By DataSourceConsumer
- */
 dataConductor.conduct(
     // As DataRowsOperation(or DataRowOperation)
     (connection, dataRows) -> {
