@@ -23,13 +23,14 @@ DataGrain dataGrainByDefine = DataGrain.build(
         /**
          * Defines the table meta-data
          */
+        // tableDefiner.as(preDefinedTable);
         tableDefiner
             .name("tab_1") // Mandatory
             .keys("col_1", "col_2") // Used by DELETE operation
             .column("col_1") // Defines column name
             .column("col_2", Types.CHAR) // Defines column name and override data type of auto-inspected schema
-            .column("col_3", Types.CHAR, defaultValue) // Defines with default value
-            .column("col_4", Types.CHAR, () -> { return 20; }); // Default value as lambda expression
+            .column("col_3", Types.CHAR, "AA") // Defines with default value
+            .column("col_4", Types.TINYINT, () -> { return 20; }); // Default value as lambda expression
         // :~)
 
         /**
@@ -37,10 +38,10 @@ DataGrain dataGrainByDefine = DataGrain.build(
          */
         dataBuilder.addRow(1, "V1", "V2"); // Sequence of value by defined schema
         dataBuilder.addRow(
-            dataBuilder.cellValue("col_1", 2),
-            dataBuilder.cellValue("col_2", "V1-1"),
-            dataBuilder.cellValue("col_3", "V3-1"),
-            dataBuilder.cellValue("col_3", () -> { return "String" }) // Assigen value of column by lambda expression
+            dataBuilder.field("col_1", 2),
+            dataBuilder.field("col_2", "V1-1"),
+            dataBuilder.field("col_3", "V3-1"),
+            dataBuilder.field("col_3", () -> { return "String" }) // Assigen value of column by lambda expression
         );
         // :~)
     }
@@ -79,12 +80,9 @@ dataConductor.conduct(
 ### Decorate data grain
 * You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
 ```java
-DataGrainDecorate dataGrainDecorate = (tableDefiner, dataBuilder) -> {
-    dataBuilder.rows().stream().forEach(
-        row -> row.cells().stream().forEach(
-            cell -> cell.value();
-        )
-    );
+DataGrainDecorate dataGrainDecorate = (rowBuilder) -> {
+    rowBuilder.setField("col_1", Types.INTEGER, 55);
+    rowBuilder.setField("col_1", rowBuilder<Integer>.getField("col_1") + 1);
 }
 
 DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
