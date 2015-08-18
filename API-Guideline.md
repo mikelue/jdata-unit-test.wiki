@@ -43,7 +43,7 @@ DataGrain dataGrainByDefine = DataGrain.build(
         );
         // :~)
     }
-)
+);
 
 /**
  * This conductor would load schema of database to complement the complete information of column.
@@ -74,7 +74,11 @@ dataConductor.conduct(
 * You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
 ```java
 DataGrainDecorate dataGrainDecorate = (tableDef, dataBuilder) -> {
-    /* Your decoration of data grain */
+    dataBuilder.rows().stream().forEach(
+        row -> row.cells().stream().forEach(
+            cell -> cell.value();
+        )
+    );
 }
 
 DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
