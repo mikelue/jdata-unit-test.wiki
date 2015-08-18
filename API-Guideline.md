@@ -18,11 +18,11 @@ import idv.mikelue.jdut.operate.ActTypes;
 import java.sql.Types;
 
 DataGrain dataGrainByDefine = DataGrain.build(
-    tableDefinition, dataBuilder -> {
+    tableDefiner, dataBuilder -> {
         /**
          * Defines the table meta-data
          */
-        tableDefinition
+        tableDefiner
             .name("tab_1") // Mandatory
             .keys("col_1", "col_2") // Used by DELETE operation
             .column("col_1") // Defines column name
@@ -73,7 +73,7 @@ dataConductor.conduct(
 ### Decorate data grain
 * You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
 ```java
-DataGrainDecorate dataGrainDecorate = (tableDef, dataBuilder) -> {
+DataGrainDecorate dataGrainDecorate = (tableDefiner, dataBuilder) -> {
     dataBuilder.rows().stream().forEach(
         row -> row.cells().stream().forEach(
             cell -> cell.value();
@@ -88,10 +88,10 @@ DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 * You could use method of `DataGrainDecoration.chain()` to chain multiple decorations.
 
 ```java
-DataGrainDecorate dataGrainDecorate_1 = (tableDef, dataBuilder) -> {
+DataGrainDecorate dataGrainDecorate_1 = (tableDefiner, dataBuilder) -> {
     /* Your decoration...*/
 }
-DataGrainDecorate dataGrainDecorate_2 = (tableDef, dataBuilder) -> {
+DataGrainDecorate dataGrainDecorate_2 = (tableDefiner, dataBuilder) -> {
     /* Your decoration...*/
 }
 
