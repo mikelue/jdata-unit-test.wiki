@@ -9,12 +9,13 @@
   1. [tags](#tags)
   1. [structure](#structure)
 * Structure Detail
+  1. [_defines_](#_defines_)
   1. [_config_](#_config_)
   1. [!sql!table](#sqltable)
     1. [Simple definition](#simple-definition)
     1. [Complex definition](#complex-definition)
     1. [Inject value by lambda expression](#inject-value-by-lambda-expression)
-  1. [!sql!statement](#sqlstatement)
+  1. [!sql!code](#sqlcode)
 * Customize building/clean operation
     1. [Customize operation](#customize-operation)
 * Data Decoration
@@ -31,6 +32,11 @@
 %TAG !sql! !sql:default,1.0:
 
 ---
+_defines_ : [
+    &v1: 20
+    &v2: 40
+]
+
 _config_ : {
     build_operation: "INSERT",
     clean_operation: "DELETE"
@@ -43,11 +49,18 @@ _config_ : {
   [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
 ]
 
-- !sql!statement
-  INSERT INTO tab_1(col_1, col_2, col_3)
-  VALUES(10, '3323', 20)
+- !sql!code {
+    build_operation: !sql!statement
+        INSERT INTO tab_1(col_1, col_2, col_3)
+        VALUES(10, '3323', 20)
+    clean_operation: !sql!statement
+        DELETE tab_1 WHERE col_1 = 10
+}
 
-- !sql!jdbc "func_1"
+- !sql!code {
+    build_operation: !sql!jdbcfunction "func_1",
+    clean_operation: !sql!jdbcfunction "func_2"
+}
 ```
 
 ### Tags
@@ -71,6 +84,9 @@ A document is defined by:
   1. `!sql!statement`(multiple) - Native SQL statement if you like to execute SQL to database directly
 
 ## Structure detail
+### `_defines_
+In this node, there is nothing to be processed, you may use this node to define alias
+
 ### `_config`_
 The configuration for data processing.
 
@@ -175,21 +191,18 @@ YamlConductor.build(
 );
 ```
 
-### !sql!statement
-* You must use `!sql!statement` to indicate the native SQL to be executed.
+### !sql!code
+* You should use `!sql!statement` or `!sql!jdbcfunction` to indicate the SQL or JDBC function to be executed
+  * The engine would try to detect the type of code
 * The node type of YAML is **`!!str`**
 
 ```yaml
-- !sql!statement
-  INSERT INTO tab_1(col_1, col_2, col_3)
-  VALUES(10, '3323', 20)
-```
-
-### !sql!jdbc
-You could register implementation of **`JdbcVoidFunction<Connection>`** to execute customied code of JDBC.
-
-```yaml
-- !sql!jdbc "func_1"
+- !sql!code {
+    build_operation: !sql!statement
+        INSERT INTO tab_1(col_1, col_2, col_3)
+        VALUES(10, '3323', 20)
+    build_operation: !sql!jdbcfunction "func_1"
+}
 ```
 
 ```java
@@ -203,7 +216,6 @@ YamlConductor.build(
         );
 );
 ```
-
 
 ## Customize building/clean operation
 
@@ -292,3 +304,4 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
+
