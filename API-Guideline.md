@@ -58,7 +58,7 @@ dataConductor.conduct(dataGrainByDefine, DataGrainOperation.INSERT);
 // dg_2 - Another object of DataGrain
 
 // The data of dg_1 with data of dg_2....
-DataGrain aggregatedDataGrins = dg_1.aggregate(dg_2);
+DataGrain aggregatedDataGrains = dg_1.aggregate(dg_2);
 ```
 
 ### Low level
@@ -134,4 +134,3 @@ DataGrainOperation spectialInsert =
         };
     )
 ```
-
