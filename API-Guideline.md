@@ -40,15 +40,16 @@ DataGrain dataGrainByDefine = DataGrain.build(
           - Implicit data
           -->
         .add(10, "CC-1", () -> "AC-2", null)
-        .add(10, "CC-1", () -> "AC-2", null)
+        .add(11, "CC-1", () -> "AC-2", null)
         <!-- :~) -->
         <!--
           - Explicit data
           -->
         .add(
-            rowsBuilder.newField("col_1", "CC-3"),
-            rowsBuilder.newField("col_2", 32),
+            rowsBuilder.newField("col_1", 12),
+            rowsBuilder.newField("col_2", 13),
             rowsBuilder.newField("col_3", () -> "AN-78")
+            rowsBuilder.newField("col_4", () -> "AN-78")
         );
         <!-- :~) -->
     }
