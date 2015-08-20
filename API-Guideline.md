@@ -19,11 +19,10 @@ import idv.mikelue.jdut.operate.ActTypes;
 import java.sql.Types;
 
 DataGrain dataGrainByDefine = DataGrain.build(
-    tableDefiner, dataBuilder -> {
-        /**
-         * Defines the table meta-data
-         */
-        // tableDefiner.as(preDefinedTable);
+    /**
+     * Defines the table meta-data
+     */
+    tableDefiner -> {
         tableDefiner
             .name("tab_1") // Mandatory
             .keys("col_1", "col_2") // Used by DELETE operation
@@ -31,20 +30,22 @@ DataGrain dataGrainByDefine = DataGrain.build(
             .column("col_2", Types.CHAR) // Defines column name and override data type of auto-inspected schema
             .column("col_3", Types.CHAR) // Defines with default value
             .column("col_4", Types.TINYINT); // Default value as lambda expression
-        // :~)
-
-        /**
-         * Adds data
-         */
-        dataBuilder.addRow(1, "V1", "V2"); // Sequence of value by defined schema
-        dataBuilder.addRow(
-            dataBuilder.field("col_1", 2),
-            dataBuilder.field("col_2", "V1-1"),
-            dataBuilder.field("col_3", "V3-1"),
-            dataBuilder.field("col_3", () -> { return "String" }) // Assigen value of column by lambda expression
+    },
+    // :~)
+    /**
+     * Adds the data of table
+     */
+    rowsBuilder -> {
+        rowsBuilder.add(
+            10, "CC-1", () -> "AC-2", null
         );
-        // :~)
+        rowsBuilder.add(
+            rowsBuilder.newField("col_1", "CC-3"),
+            rowsBuilder.newField("col_2", 32),
+            rowsBuilder.newField("col_3", () -> "AN-78")
+        );
     }
+    // :~)
 );
 
 /**
@@ -82,7 +83,8 @@ dataConductor.conduct(
 ```java
 DataGrainDecorate dataGrainDecorate = (rowBuilder) -> {
     rowBuilder.setField("col_1", Types.INTEGER, 55);
-    rowBuilder.setField("col_1", rowBuilder<Integer>.getField("col_1") + 1);
+    rowBuilder.setField("col_2", rowBuilder<Integer>.getField("col_1") + 1);
+    rowBuilder.setField("col_3", () -> "EXP-01");
 }
 
 DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
