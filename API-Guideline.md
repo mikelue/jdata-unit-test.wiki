@@ -29,8 +29,8 @@ DataGrain dataGrainByDefine = DataGrain.build(
             .keys("col_1", "col_2") // Used by DELETE operation
             .column("col_1") // Defines column name
             .column("col_2", Types.CHAR) // Defines column name and override data type of auto-inspected schema
-            .column("col_3", Types.CHAR, "AA") // Defines with default value
-            .column("col_4", Types.TINYINT, () -> { return 20; }); // Default value as lambda expression
+            .column("col_3", Types.CHAR) // Defines with default value
+            .column("col_4", Types.TINYINT); // Default value as lambda expression
         // :~)
 
         /**
@@ -92,10 +92,10 @@ DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 * You could use method of `DataGrainDecoration.chain()` to chain multiple decorations.
 
 ```java
-DataGrainDecorate dataGrainDecorate_1 = (tableDefiner, dataBuilder) -> {
+DataGrainDecorate dataGrainDecorate_1 = (rowBuilder) -> {
     /* Your decoration...*/
 }
-DataGrainDecorate dataGrainDecorate_2 = (tableDefiner, dataBuilder) -> {
+DataGrainDecorate dataGrainDecorate_2 = (rowBuilder) -> {
     /* Your decoration...*/
 }
 
