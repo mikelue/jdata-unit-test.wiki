@@ -27,20 +27,18 @@ DataGrain dataGrainByDefine = DataGrain.build(
         tableSchemaBuilder
             .name("tab_1") // Mandatory
             .keys("col_1", "col_2") // Used by DELETE operation
-            .column("col_1") // [1] Defines column name
-            .column("col_2", Types.CHAR) // [2] Defines column name and override data type of auto-inspected schema
-            .column("col_3", Types.CHAR) // [3] Defines with default value
-            .column("col_4", Types.TINYINT); // [4] Default value as lambda expression
+            .columns("col_1", "col_2", "col_3"); // Defines indexed column name for implicit data
     },
     // :~)
     /**
      * Adds the data of table
      */
     rowsBuilder -> {
-        // Assigned by column index
+        // Implicit data
         rowsBuilder.add(
             10, "CC-1", () -> "AC-2", null
         );
+        // Explicit data
         rowsBuilder.add(
             rowsBuilder.newField("col_1", "CC-3"),
             rowsBuilder.newField("col_2", 32),
