@@ -1,4 +1,4 @@
-## TOC
+T## TOC
 * Builds data by API
     1. [By general](#general)
     2. [Aggregation](#aggregates-data-grains)
@@ -26,24 +26,31 @@ DataGrain dataGrainByDefine = DataGrain.build(
     tableSchemaBuilder -> {
         tableSchemaBuilder
             .name("tab_1") // Mandatory
-            .keys("col_1", "col_2") // Used by DELETE operation
-            .columns("col_1", "col_2", "col_3"); // Defines indexed column name for implicit data
+            .keys("col_1", "col_2"); // Used by DELETE operation
     },
     // :~)
     /**
      * Adds the data of table
      */
     rowsBuilder -> {
-        // Implicit data
-        rowsBuilder.add(
-            10, "CC-1", () -> "AC-2", null
-        );
-        // Explicit data
-        rowsBuilder.add(
+        rowsBuilder.implicitColumns(
+            "col_1", "col_2", "col_3", "col_4"
+        )
+        <!--
+          - Implicit data
+          -->
+        .add(10, "CC-1", () -> "AC-2", null)
+        .add(10, "CC-1", () -> "AC-2", null)
+        <!-- :~) -->
+        <!--
+          - Explicit data
+          -->
+        .add(
             rowsBuilder.newField("col_1", "CC-3"),
             rowsBuilder.newField("col_2", 32),
             rowsBuilder.newField("col_3", () -> "AN-78")
         );
+        <!-- :~) -->
     }
     // :~)
 );
