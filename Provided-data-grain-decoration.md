@@ -1,5 +1,5 @@
 * [Value replacement](#value-replacement)
-* [Multiple decoration(chaining)](#chaining-of-data-grain-decoration)
+* [Default value](#default-value)
 
 ## Value replacement
 ```java
@@ -12,16 +12,16 @@ DataGrainDecorate replaceDecorate = ValueReplacementDecorate.build(
         .addReplacement("[V1]", "Another Value"); // Replacement by object
 );
 ```
-### Chaining of data grain decoration
-* You could use method of `DataGrainDecoration.chain()` to chain multiple decorations.
+## Default value
+You can replace value of null for dedicated column of table.
 
 ```java
-DataGrainDecorate dataGrainDecorate_1 = (tableDef, data) -> {
-    /* Your decoration...*/
-}
-DataGrainDecorate dataGrainDecorate_2 = (tableDef, data) -> {
-    /* Your decoration...*/
-}
-
-DataGrainDecoration chainedDecorate = dataGrainDecorate_1.chain(dataGrainDecorate_2);
+/**
+ * The decorate to replace null value by assigned value(for a column of table)
+ */
+DataGrainDecorate defaultValueDecorate = DefaultValueDecorate.build(
+    builder -> builder
+        .addDefaultValue("tab_1", "col_1", 20)
+        .addDefaultValue("tab_1", "col_1", () -> "VG-1")
+);
 ```
