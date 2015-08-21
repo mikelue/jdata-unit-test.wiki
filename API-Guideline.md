@@ -89,11 +89,10 @@ dataConductor.conduct(
 ### Decorate data grain
 * You could implement functional interface of `DataGrainDecorate` to decorate an instance of `DataGrain`.
 ```java
-DataGrainDecorate dataGrainDecorate = (rowBuilder) -> {
-    rowBuilder.setField("col_1", Types.INTEGER, 55);
-    rowBuilder.setField("col_2", rowBuilder<Integer>.getField("col_1") + 1);
-    rowBuilder.setField("col_3", () -> "EXP-01");
-}
+DataGrainDecorate dataGrainDecorate = rowBuilder -> rowBuilder
+    .setField("col_1", Types.INTEGER, 55)
+    .setField("col_2", rowBuilder<Integer>.getData("col_1") + 1)
+    .setField("col_3", () -> "EXP-01");
 
 DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 ```
