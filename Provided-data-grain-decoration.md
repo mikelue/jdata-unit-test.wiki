@@ -8,9 +8,9 @@
  */
 DataGrainDecorate replaceDecorate = FieldReplacementDecorate.build(
     builder -> builder
-        .addReplacement("[V1]", () -> 10); // Replacement by java.util.function.Supplier
-        .addReplacement("[V1]", "Another Value"); // Replacement by object
-        .addReplacement(dataField -> dataField.getColumnName().equals("col_9"), "Another Value"); // Replacement by predict of datafield
+        .replaceWith(30, 90); // Replacement by object
+        .replaceWith("[V1]", () -> 10); // Replacement by java.util.function.Supplier
+        .replaceWith(dataField -> dataField.getColumnName().equals("col_9"), "Another Value"); // Replacement by predict of datafield
 );
 ```
 ## Default value
