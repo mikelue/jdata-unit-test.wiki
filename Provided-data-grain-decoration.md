@@ -6,7 +6,7 @@
 /**
  * The decorate to replace string by assigned value
  */
-DataGrainDecorate replaceDecorate = FieldReplacementDecorate.build(
+DataGrainDecorator replaceDecorate = ReplaceFieldDataDecorator.build(
     builder -> builder
         .replaceWith(30, 90); // Replacement by object
         .replaceWith("[V1]", () -> 10); // Replacement by java.util.function.Supplier
@@ -20,7 +20,7 @@ You can replace value of null for dedicated column of table.
 /**
  * The decorate to replace null value by assigned value(for a column of table)
  */
-DataGrainDecorate defaultValueDecorate = DefaultValueDecorate.build(
+DataGrainDecorator defaultValueDecorate = DefaultValueDecorator.build(
     builder -> builder
         .addDefaultValue("tab_1", "col_1", 20)
         .addDefaultValue("tab_1", "col_1", () -> "VG-1")
