@@ -35,3 +35,5 @@ You may use **DataGrainDecorator.predicate** to build a decorator with not-defin
 DtatGrainDecorator decorator = (rowBuilder -> rowBuilder.field("col_1", -1))
     .predicate(DataRowBuilderPredicates.notExistingColumn("tabl_1", "col_1"));
 ```
+
+See [Predicate.and(), .or()](https://docs.oracle.com/javase/8/docs/api/java/util/function/Predicate.html)
