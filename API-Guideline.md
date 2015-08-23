@@ -115,6 +115,10 @@ See [Provided decoration](https://github.com/mikelue/jdata-unit-test/wiki/Provid
 
 ## Data operation
 
+You may use `DataGrainOperator` to implemnt your own operations of database of a data grain.
+  * DataRowsOperator - Implementation for a list of rows(processed by DataConductor)
+  * DataRowOperator - implementation for a row(iterated by DataConductor)
+
 ### Operate data by transaction
 ```java
 /**
@@ -123,7 +127,7 @@ See [Provided decoration](https://github.com/mikelue/jdata-unit-test/wiki/Provid
 dataConductor.conduct(
     DataGrainOperation.surrounding(
         DataGrainOperation.INSERT,
-        DataGrainOperation.buildTransactional()
+        DatabaseSurroundOperators::transactional
     )
 );
 ```
@@ -134,13 +138,12 @@ You could composite operations as your interception of data operation.
 DataGrainOperation spectialInsert =
     DataGrainOperation.surrounding(
         DataGrainOperation.INSERT,
-        f -> (conn, dataRows) -> {
+        o -> (conn, dataGrain) -> {
             /* Your surrounding before the calling of surrounded operation */
 
-            f.operate(conn, dataRows)
+            o.operate(conn, dataGrain)
 
             /* Your surrounding after the calling of surrounded operation */
         };
     )
 ```
-
