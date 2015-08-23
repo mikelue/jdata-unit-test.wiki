@@ -39,13 +39,13 @@ DataGrain dataGrainByDefine = DataGrain.build(
         <!--
           - Implicit data
           -->
-        .add(10, "CC-1", () -> "AC-2", null)
-        .add(11, "CC-1", () -> "AC-2", null)
+        .addValues(10, "CC-1", () -> "AC-2", null)
+        .addValues(11, "CC-1", () -> "AC-2", null)
         <!-- :~) -->
         <!--
           - Explicit data
           -->
-        .add(
+        .addFields(
             rowsBuilder.newField("col_1", 12),
             rowsBuilder.newField("col_2", 13),
             rowsBuilder.newField("col_3", () -> "AN-78")
@@ -111,6 +111,8 @@ DataGrainDecorator dataGrainDecorate_2 = (rowBuilder) -> {
 DataGrainDecoration chainedDecorate = dataGrainDecorate_1.chain(dataGrainDecorate_2);
 ```
 
+See [Provided decoration](https://github.com/mikelue/jdata-unit-test/wiki/Provided-data-grain-decoration)
+
 ## Data operation
 
 ### Operate data by transaction
@@ -141,3 +143,4 @@ DataGrainOperation spectialInsert =
         };
     )
 ```
+
