@@ -76,8 +76,8 @@ DataGrain aggregatedDataGrains = dg_1.aggregate(dg_2);
 
 ```java
 dataConductor.conduct(
-    // As DataRowsOperation(or DataRowOperation)
-    (connection, dataRows) -> {
+    // As DataGrainOperator
+    (connection, dataGrain) -> {
         /* Your JDBC implementation */
     },
     dataGrain
