@@ -19,7 +19,7 @@ You can replace value with null-value checking
 
 * **DataFieldPredicates.nullValue(tableName, columnName)** - Builds a predicate to check null value for a column on table
 * **DataFieldPredicates::nonSupplier** - A predicate to check if the data of field doesn't comes from [Supplier](https://docs.oracle.com/javase/8/docs/api/java/util/function/Supplier.html)
-  * Useful if your link
+  * This is used if you don't want to load data before the processing of operator
 
 ```java
 // builder - builder of ReplaceFieldDataDecorator.build()
