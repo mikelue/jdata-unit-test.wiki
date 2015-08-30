@@ -127,7 +127,7 @@ You may use `DataGrainOperator` to implemnt your own operations of database of a
 dataConductor.conduct(
     DataGrainOperation.surrounding(
         DataGrainOperation.INSERT,
-        DatabaseSurroundOperators::transactional
+        DatabaseTransactional::simple
     )
 );
 ```
