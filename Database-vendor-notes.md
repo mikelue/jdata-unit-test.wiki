@@ -1,6 +1,3 @@
-## Connection string
-MySQL: Use `<jdbc_conn_url>?relaxAutoCommit=true` to make auto/manual commit working
-
 ## Following list states the tested database and JDBC.
 
 * PostgreSql
