@@ -30,6 +30,7 @@ DuetConductor testConductor_1 = yamlConductor.conductNamedResource(
      * You could overrides configuration of YamlConductorFactory
      */
     configure -> configure
+        .operationFactory(defaultOperationFactory)
         .resourceLoader((fileName) -> new FileReader(fileName))
         .putOperation(
             "INSERT_AND_CHECK",
