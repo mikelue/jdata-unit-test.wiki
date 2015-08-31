@@ -3,7 +3,7 @@
 ```java
 // dataConductor - guru.mikelue.jdut.DataConductor
 
-YamlConductor yamlConductor = YamlConductor.build(
+YamlConductorFactory yamlConductor = YamlConductorFactory.build(
     dataConductor,
     builder -> builder
         // The factory of operation
@@ -27,7 +27,7 @@ YamlConductor yamlConductor = YamlConductor.build(
 DuetConductor testConductor_1 = yamlConductor.conductNamedResource(
     "org/your/package/CarDaoTest-addNew.yaml",
     /**
-     * You could overrides configuration of YamlConductor
+     * You could overrides configuration of YamlConductorFactory
      */
     configure -> configure
         .resourceLoader((fileName) -> new FileReader(fileName))
