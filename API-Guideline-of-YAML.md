@@ -4,11 +4,14 @@
 // dataConductor - guru.mikelue.jdut.DataConductor
 
 YamlConductor yamlConductor = YamlConductor.build(
-    dataConductor, // The required conductor to database
+    dataConductor,
     builder -> builder
+        // The factory of operation
+        .operationFactory(defaultOperationFactory)
         // The optional file loader for convertion string of file name to InputStream or Reader
         .resourceLoader((fileName) -> new FileReader(fileName))
-        .putOperation("INSERT_AND_CHECK",
+        .putOperation(
+            "INSERT_AND_CHECK",
             (connection, dataRows) -> { /* Your database operations */ }
         );
         .putDecorate(
@@ -21,13 +24,17 @@ YamlConductor yamlConductor = YamlConductor.build(
         )
 );
 
-TestConductor testConductor_1 = yamlConductor.conductNamedResource(
+DuetConductor testConductor_1 = yamlConductor.conductNamedResource(
     "org/your/package/CarDaoTest-addNew.yaml",
     /**
-     * Overrides configuration of Yaml.Conductor.build for this conduction
+     * You could overrides configuration of YamlConductor
      */
     configure -> configure
-        .fileLoader((fileName) -> new FileReader(fileName))
+        .resourceLoader((fileName) -> new FileReader(fileName))
+        .putOperation(
+            "INSERT_AND_CHECK",
+            (connection, dataRows) -> { /* Your database operations */ }
+        )
         .putDecorate(
             "[V1]",
             (tableDef, dataRows) -> { /* Your data decoration */ }
@@ -40,7 +47,7 @@ TestConductor testConductor_1 = yamlConductor.conductNamedResource(
 );
 
 // Use Yaml.DEFAULT_TAGS as tagging definition of YAML
-TestConductor testConductor_2 = yamlConductor.conduct(
+DuetConductor testConductor_2 = yamlConductor.conduct(
    "- !sql!table tab_1: {" +
    "  col_1: 40, col_2: \"VGA-1\"" +
    "}"
