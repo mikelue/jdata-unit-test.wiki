@@ -21,7 +21,6 @@ Use of SQL `INSERT <table_name>`, directly.
 ### UPDATE
 * As `DefaultOperators::update`
 1. Use of SQL `UPDATE <table_name> SET <col_1> = <v_1>, ... WHERE <conditions>`, directly
-1. The no data has been effected, error would be thrown
 
 ### REFRESH
 * As `DefaultOperators::refresh`
