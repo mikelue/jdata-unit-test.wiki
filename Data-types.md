@@ -1,8 +1,14 @@
 ## Data types of API
 The API would use the type of value to decide usage of `setXXX` methods provided by [PreparedStatement](https://docs.oracle.com/javase/8/docs/api/java/sql/PreparedStatement.html).
 
+### Notes
+For [java.util.Date](https://docs.oracle.com/javase/8/docs/api/java/util/Date.html), the engine would use `setTimestamp()` of PreparedStatement.
+
+For the data of not-detected setXXX method, `setObject` is the final decision of PreparedStatement.
+
 ## Data types of YAML
-You may assign desired type of data of YAML to Java value.
+1. The engine for loading of YAML would build the data into `DataGrain`, so the mapping of types is between YAML and java.
+1. You may assign desired type of data of YAML to Java value.
 
 ```yaml
 %TAG !dbtype! !jdbc:type,1.8:
