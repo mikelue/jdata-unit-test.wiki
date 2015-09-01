@@ -3,7 +3,8 @@ The API would use the type of value to decide usage of `setXXX` methods provided
 
 ## Data types of YAML
 You may assign desired type of data of YAML to Java value.
-{{{
+
+```yaml
 %TAG !dbtype! !jdbc:type,1.8:
 %TAG !jvalue! !jdata-unit-test:value,1.0:
 %TAG !sql! !sql:default,1.0:
@@ -12,7 +13,7 @@ You may assign desired type of data of YAML to Java value.
   # With column name
   { col_1: !dbtype!smallint 10, col_2: "String Value", col_3: !dbtype!timestamp "2010-05-05 10:20:35+08" },
 ]
-}}}
+```
 
 ### Scalar Types
 | YAML Type(default type of JDBC)   | Accept type of JDBC                                                             | Misc                         |
