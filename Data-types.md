@@ -34,6 +34,8 @@ For the data of not-detected setXXX method, `setObject` is the final decision of
 
 `*1` - Could be converted to text-type of SQL
 
+For `NUMERIC` and `DECIMAL`, the value would be converted into [BigDecimal](https://docs.oracle.com/javase/8/docs/api/java/math/BigDecimal.html).
+
 ### Special Types
 You may use named value function to create data of following types.
 
