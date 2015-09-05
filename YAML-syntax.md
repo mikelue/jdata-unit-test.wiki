@@ -20,9 +20,8 @@
     1. [Customize operation](#customize-operation)
 * Data Decoration
   1. [Example of data decoration](#example-of-data-decoration)
-* Data Types
-  1. [Scalar types](#scalar-types)
-  1. [Special types](#special-types)
+* [Data Types](#data-types)
+* [References](#references)
 
 ## Document
 ### Quick example
@@ -32,22 +31,28 @@
 %TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
 
 ---
-- _defines_ : [
+# Skipeed processing for alias usage
+- !sql!alias : [
     &v1: 20
     &v2: 40
 ]
 
-- _config_ : {
+- !sql!config : {
     build_operation: "INSERT",
     clean_operation: "DELETE"
 }
 
 - !sql!table tab_1 : [
-  # With column name
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
-  # Without column name
-  [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
 ]
+
+- !sql!table tab_2 : {
+  _columns_ : [ "col_id", "col_name" ]
+  _data_ [
+    - [10, "v1"]
+    - [20, "v2"]
+  ]
+}
 
 - !sql!code {
     build_operation: !sql!statement
@@ -84,10 +89,10 @@ A document is defined by:
   1. `!sql!statement`(multiple) - Native SQL statement if you like to execute SQL to database directly
 
 ## Structure detail
-### `_defines_
+### `_defines_`
 In this node, there is nothing to be processed, you may use this node to define alias
 
-### `_config`_
+### `_config_`
 The configuration for data processing.
 
 * `build_operation`(**`!!seq`**): The operation for building data.
@@ -116,7 +121,7 @@ The configuration for data processing.
   1. default value: as default value of JDBC driver
 
 ```yaml
-- _config_ : {
+- !sql!config : {
     build_operation: [ "REFRESH" ],
     clean_operation: [ "DELETE" ],
     decorator: "decorator_name",
@@ -133,12 +138,20 @@ The configuration for data processing.
 * The node type of YAML for data is **sequence**
 
 ```yaml
+# Explicit column name for every row
 - !sql!table tab_1 : [
-  # With column name
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
-  # Without column name
-  [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ]
 ]
+
+# Implicit column name for every row
+- !sql!table tab_2 : {
+  _columns_ : [ "col_id", "col_value" ]
+  _data_ : [
+    [ 1, "ab" ],
+    [ 2, "cd" ],
+    [ 3, "ef" ],
+  ]
+}
 ```
 
 #### Complex definition
@@ -154,15 +167,21 @@ You can use complex definition to:
 
 ```yaml
 - !sql!table tab_2 : {
-    _config_ : {
-        key: [ "id_1", "id_2" ],
-        columns: [ "col_1", "col_2", "col_3", "col_4" ]
-    },
-    # Data definitions
-    _data_ : [
-        { col_1: 20, col_2: 40, col_3: "Thing" },
-        [ "c1", 20, 40, 50 ]
-    ]
+  # build/clean name of operation
+  _config_ : {
+      build_operation: "INSERT",
+      clean_operation: "DELETE",
+      decorator: "tab_2_decorator"
+  },
+  # define keys for UPDATE/REFRESH/DELETE
+  _key_ : [ "id_1" ]
+  # defines implicit columns
+  _columns_: [ "col_1", "col_2", "col_3", "col_4" ]
+  # defines data
+  _data_ : [
+      { col_1: 20, col_2: 40, col_3: "Thing" },
+      [ "c1", 20, 40, 50 ]
+  ]
 }
 ```
 
@@ -208,7 +227,7 @@ YamlConductor.build(
 ```java
 YamlConductor.build(
     builder -> builder
-        .putJdbcFunction(
+        .namedJdbcFunction(
             "func_1",
             (connection) -> {
                 /* Your JDBC operations */
@@ -229,7 +248,7 @@ YamlConductor.build(
 ```java
 YamlConductor.build(
     builder -> builder
-        .putOperation(
+        .namedOperation(
             "insert_and_check",
             (connection, dataRows) -> {
                 /* Your JDBC operations */
@@ -250,7 +269,7 @@ YamlConductor.build(
 ```java
 YamlConductor.build(
     builder -> builder
-        .putDecorate(
+        .namedDecorator(
             "value_1",
             (tableDef, data) -> {
                 /* Your decoration of data grain */
@@ -262,46 +281,9 @@ YamlConductor.build(
 ## Data Types
 See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#data-types-between-sql-and-yaml)
 
-### Scalar Types
-| YAML Type   | Accept type of JDBC                                                             | Misc                         |
-|-------------|---------------------------------------------------------------------------------|------------------------------|
-| !!binary    | BINARY, BLOB, LONGVARBINARY, VARBINARY                                          | *1 as base64 |
-| !!bool      | BIT, BOOLEAN,<br>TINYINT, SMALLINT, INTEGER, BIGINT,<br>DECIMAL, NUMERIC, REAL,<br>DOUBLE, FLOAT | True - 1<br>False - 0           |
-| !!float     | DECIMAL, DOUBLE, FLOAT, REAL, NUMERIC                                           | *1           |
-| !!int       | TINYINT, SMALLINT, INTEGER, BIGINT,<br> NUMERIC, DECIMAL, REAL,<br> DOUBLE, FLOAT                           | *1           |
-| !!null      | any type                                                                           |                              |
-| !!str       | CHAR, VARCHAR, LONGVARCHAR,<br> NCHAR, NVARCHAR, LONGNVARCHAR,<br> CLOB, NCLOB          |                              |
-| !!timestamp | DATE, TIME, TIMESTAMP                                                           | *1          |
-
-`*1` - Could be converted to text-type of SQL
-
-### Special Types
-**ARRAY**, **DISTINCT**, **JAVA_OBJECT**, **OTHER**, **REF**, **REF_CURSOR**, **ROWID**, **SQLXML**, **STRUCT**, **TIME_WITH_TIMEZONE**
-
-## Examples
-
-### Simple data definitions
-```yaml
-%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0/
-%TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
-
----
-- !sql!table tab_1 : [
-  # With column name
-  { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
-  # Without column name
-  [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
-]
-
-- !sql!table tab_2 : [
-  { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
-  [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
-]
-```
-
 ## References
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
+
 
