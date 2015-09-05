@@ -11,9 +11,9 @@ For the data of not-detected setXXX method, `setObject` is the final decision of
 1. You may assign desired type of data of YAML to Java value.
 
 ```yaml
-%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType-1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value-1.0/
-%TAG !sql! tag:jdut.mikelue.guru:sql-1.0/
+%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8:
+%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0:
+%TAG !sql! tag:jdut.mikelue.guru:sql:1.0:
 
 - !sql!table tab_1 : [
   # With column name
@@ -44,3 +44,4 @@ You may use named value function to create data of following types.
 ### References
 * [Data types provded by SnakeYaml](https://bitbucket.org/asomov/snakeyaml/wiki/Documentation#markdown-header-yaml-tags-and-java-types)
 * [SnakeYaml Documentation](https://bitbucket.org/asomov/snakeyaml/wiki/Documentation)
+
