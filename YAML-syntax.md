@@ -220,7 +220,7 @@ YamlConductor.build(
     build_operation: !sql!statement
         INSERT INTO tab_1(col_1, col_2, col_3)
         VALUES(10, '3323', 20)
-    build_operation: !sql!jdbcfunction "func_1"
+    clean_operation: !sql!jdbcfunction "func_1"
 }
 ```
 
