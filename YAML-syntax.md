@@ -15,7 +15,7 @@
     1. [Simple definition](#simple-definition)
     1. [Complex definition](#complex-definition)
     1. [Inject value by lambda expression](#inject-value-by-lambda-expression)
-  1. [!sql!code](#!sql!code)
+  1. [!sql!code](#sqlcode)
 * Customize building/clean operation
     1. [Customize operation](#customize-operation)
 * Data Decoration
