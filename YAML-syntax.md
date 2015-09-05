@@ -27,9 +27,9 @@
 ## Document
 ### Quick example
 ```yaml
-%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType-1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value-1.0/
-%TAG !sql! tag:jdut.mikelue.guru:sql-1.0/
+%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8:
+%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0:
+%TAG !sql! tag:jdut.mikelue.guru:sql:1.0:
 
 ---
 _defines_ : [
@@ -66,9 +66,9 @@ _config_ : {
 ### Tags
 Every document should define namespace(tag) of YAML:
 ```yaml
-%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType-1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value-1.0/
-%TAG !sql! tag:jdut.mikelue.guru:sql-1.0/
+%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8:
+%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0:
+%TAG !sql! tag:jdut.mikelue.guru:sql:1.0:
 
 ---
 # Data definitions in a document...
@@ -172,9 +172,9 @@ The engine supports the value of column from lambda expression([java.util.functi
 * `!jdata-unit-test:value,1.0:function` - The name which is registered with a instance of `java.util.function.Supplier`
 
 ```yaml
-%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType-1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value-1.0/
-%TAG !sql! tag:jdut.mikelue.guru:sql-1.0/
+%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8:
+%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0:
+%TAG !sql! tag:jdut.mikelue.guru:sql:1.0:
 
 ---
 !sql!table tabl_3 : [
@@ -282,9 +282,9 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 
 ### Simple data definitions
 ```yaml
-%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType-1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value-1.0/
-%TAG !sql! tag:jdut.mikelue.guru:sql-1.0/
+%TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8:
+%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0:
+%TAG !sql! tag:jdut.mikelue.guru:sql:1.0:
 
 ---
 - !sql!table tab_1 : [
@@ -304,5 +304,3 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
-
-
