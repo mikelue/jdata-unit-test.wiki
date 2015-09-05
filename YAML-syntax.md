@@ -15,7 +15,7 @@
     1. [Simple definition](#simple-definition)
     1. [Complex definition](#complex-definition)
     1. [Inject value by lambda expression](#inject-value-by-lambda-expression)
-  1. [!sql!code](#sqlcode)
+  1. [_code_](#_code_)
 * Customize building/clean operation
     1. [Customize operation](#customize-operation)
 * Data Decoration
@@ -42,14 +42,14 @@ _config_ : {
     clean_operation: "DELETE"
 }
 
-- !sql!table tab_1 : [
+!sql!table tab_1 : [
   # With column name
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
   # Without column name
   [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
 ]
 
-- !sql!code {
+_code_ : {
     build_operation: !sql!statement
         INSERT INTO tab_1(col_1, col_2, col_3)
         VALUES(10, '3323', 20)
@@ -57,7 +57,7 @@ _config_ : {
         DELETE tab_1 WHERE col_1 = 10
 }
 
-- !sql!code {
+_code_ : {
     build_operation: !sql!jdbcfunction "func_1",
     clean_operation: !sql!jdbcfunction "func_2"
 }
@@ -116,7 +116,7 @@ The configuration for data processing.
   1. default value: as default value of JDBC driver
 
 ```yaml
-- _config_ : {
+_config_ : {
     build_operation: [ "REFRESH" ],
     clean_operation: [ "DELETE" ],
     decorator: "decorator_name",
@@ -133,7 +133,7 @@ The configuration for data processing.
 * The node type of YAML for data is **sequence**
 
 ```yaml
-- !sql!table tab_1 : [
+!sql!table tab_1 : [
   # With column name
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
   # Without column name
@@ -153,7 +153,7 @@ You can use complex definition to:
 * `_data_` - The data section for this table, as **`!!seq`** of YAML, see simple definition
 
 ```yaml
-- !sql!table tab_2 : {
+!sql!table tab_2 : {
     _config_ : {
         key: [ "id_1", "id_2" ],
         columns: [ "col_1", "col_2", "col_3", "col_4" ]
@@ -191,13 +191,13 @@ YamlConductor.build(
 );
 ```
 
-### !sql!code
+### _code_
 * You should use `!sql!statement` or `!sql!jdbcfunction` to indicate the SQL or JDBC function to be executed
   * The engine would try to detect the type of code
 * The node type of YAML is **`!!str`**
 
 ```yaml
-- !sql!code {
+_code_ {
     build_operation: !sql!statement
         INSERT INTO tab_1(col_1, col_2, col_3)
         VALUES(10, '3323', 20)
@@ -221,7 +221,7 @@ YamlConductor.build(
 
 ### Customize operation
 ```yaml
-- _config_ {
+_config_ {
     build_operation: "insert_and_check"
 }
 ```
@@ -242,7 +242,7 @@ YamlConductor.build(
 
 ### Example of data decoration
 ```yaml
-- _config_ : {
+_config_ : {
     decorator: "coffee_decorate",
 }
 ```
@@ -287,14 +287,14 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 %TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
 
 ---
-- !sql!table tab_1 : [
+!sql!table tab_1 : [
   # With column name
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
   # Without column name
   [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
 ]
 
-- !sql!table tab_2 : [
+!sql!table tab_2 : [
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
   [ 20, "String Value", !!Timestamp "2010-05-06 10:20:35+08" ],
 ]
@@ -304,6 +304,3 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
-
-
-
