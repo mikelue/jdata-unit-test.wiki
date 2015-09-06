@@ -48,21 +48,21 @@
 
 - !sql!table tab_2 : {
   _columns_ : [ "col_id", "col_name" ]
-  _data_ [
-    - [10, "v1"]
-    - [20, "v2"]
+  _data_ : [
+    [10, "v1"],
+    [20, "v2"],
+    { col_id: 30, col_name: "new-name"},
   ]
 }
 
-- !sql!code {
-    build_operation: !sql!statement
-        INSERT INTO tab_1(col_1, col_2, col_3)
-        VALUES(10, '3323', 20)
-    clean_operation: !sql!statement
-        DELETE tab_1 WHERE col_1 = 10
-}
+- !sql!code
+  build_operation: !sql!statement
+    INSERT INTO tab_1(col_1, col_2, col_3)
+    VALUES(10, '3323', 20)
+  clean_operation: !sql!statement
+    DELETE tab_1 WHERE col_1 = 10
 
-- !sql!code : {
+- !sql!code {
     build_operation: !sql!jdbcfunction "func_1",
     clean_operation: !sql!jdbcfunction "func_2"
 }
