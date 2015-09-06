@@ -32,12 +32,12 @@
 
 ---
 # Skipeed processing for alias usage
-- !sql!alias : [
-    &v1: 20
+- _defines_ : [
+    &v1: 20,
     &v2: 40
 ]
 
-- !sql!config : {
+- _config_ : {
     build_operation: "INSERT",
     clean_operation: "DELETE"
 }
@@ -96,7 +96,7 @@ In this node, there is nothing to be processed, you may use this node to define 
 The configuration for data processing.
 
 * `build_operation`(**`!!seq`**): The operation for building data.
-  1. value domain:
+  1. build-in values:
     * **INSERT** - Use **INSERT INTO** statement of SQL to process data
     * **UPDATE** - Use **UPDATE <table_name>** statement of SQL to process data
     * **DELETE** - Use **DELETE <table_name>** statement of SQL to process data, **WHERE** expression would be used
@@ -105,7 +105,7 @@ The configuration for data processing.
     * **TRUNCATE_TABLE** - Use **TRUNCATE TABLE <table_name>** statement of SQL to process data
     * **REFRESH** - If the **UPDATE <table_name>** has no effect, this operation would use **INSERT INTO** statement to process data
     * **NONE** - Do nothing
-  1. default value: `REFRESH`
+  1. default value: `INSERT`
 * `clean_operation`(**`!!seq`**): The operation for cleaning data.
   1. value domain:
     * Is same as `build_operation`
@@ -121,7 +121,7 @@ The configuration for data processing.
   1. default value: as default value of JDBC driver
 
 ```yaml
-- !sql!config : {
+- !sql!config {
     build_operation: [ "REFRESH" ],
     clean_operation: [ "DELETE" ],
     decorator: "decorator_name",
@@ -285,5 +285,3 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
-
-
