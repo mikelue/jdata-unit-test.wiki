@@ -9,8 +9,8 @@
   1. [tags](#tags)
   1. [structure](#structure)
 * Structure Detail
-  1. [_defines_](#_defines_)
-  1. [_config_](#_config_)
+  1. [!jdut!defines](#jdutdefines)
+  1. [!jdut!config](#jdutconfig)
   1. [!sql!table](#sqltable)
     1. [Simple definition](#simple-definition)
     1. [Complex definition](#complex-definition)
@@ -26,18 +26,18 @@
 ## Document
 ### Quick example
 ```yaml
+%TAG !jdut! tag:jdut.mikelue.guru:1.0/
 %TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0/
 %TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
 
 ---
 # Skipped processing for alias usage
-- _defines_ : [
+- !jdut!defines [
     &v1 20,
     &v2 40
 ]
 
-- _config_ : {
+- !jdut!config {
     build_operation: "INSERT",
     clean_operation: "DELETE"
 }
@@ -71,8 +71,8 @@
 ### Tags
 Every document should define namespace(tag) of YAML:
 ```yaml
+%TAG !jdut! tag:jdut.mikelue.guru:1.0/
 %TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0/
 %TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
 
 ---
@@ -84,17 +84,24 @@ Every document should define namespace(tag) of YAML:
 ```
 ### Structure
 A document is defined by:
-  1. `_config_`(optional) - Configuration for processing of data defined in this document
-  1. `_defines_`(optional) - You could defines the aliases with this map(the engine would ignore this node)
+  1. `!jdut!defines`(optional) - You could defines the aliases with this map(the engine would ignore this node)
+  1. `!jdut!config`(optional) - Configuration for processing of data defined in this document
   1. `!sql!table!<table_name>`(multiple) - Data definitions
     * For example: `!sql!table!yp_book`, `!sql!table!yp_vendor`
-  1. `!sql!statement`(multiple) - Native SQL statement if you like to execute SQL to database directly
+  1. `!sql!code`(multiple) - Native SQL statement if you like to execute SQL to database directly
 
 ## Structure detail
-### `_defines_`
+### `!jdut!defines`
 In this node, there is nothing to be processed, you may use this node to define alias
 
-### `_config_`
+```yaml
+- !jdut!defines [
+    &id_1 1,
+    &id_2 2
+]
+```
+
+### `!jdut!config`
 The configuration for data processing.
 
 * `build_operation`(**`!!str`**): The operation for building data.
@@ -112,7 +119,7 @@ The configuration for data processing.
   1. value domain:
     * Is same as `build_operation`
   1. default value: `DELETE`
-* `decorator` - The name of decorator for every data grain
+* `decorator`(**`!!str`**) - The name of decorator for every data grain
 * `transaction`(**`!!bool`**): Use the transaction function of JDBC for processing data
   1. value domain:
     * `true` - Use transaction
@@ -123,9 +130,9 @@ The configuration for data processing.
   1. default value: as default value of JDBC driver
 
 ```yaml
-- _config_ : {
-    build_operation: [ "REFRESH" ],
-    clean_operation: [ "DELETE" ],
+- !jdut!config {
+    build_operation: "REFRESH",
+    clean_operation: "DELETE",
     decorator: "decorator_name",
     transaction: false,
     transaction_isolation: "REPEATABLE_READ"
@@ -135,9 +142,9 @@ The configuration for data processing.
 ### !sql!table
 
 #### Simple definition
-* You must use tag of `!sql!table table_name` to indicate the definition of data for a table
+* You must use tag of `!sql!table!<table_name>` to indicate the definition of data for a table
+    * For example: `!sql!table!yp_book`, `!sql!table!yp_vendor`
 * You may define data with or without columns' name.
-* The node type of YAML for data is **sequence**
 
 ```yaml
 # Explicit column name for every row
@@ -182,7 +189,7 @@ You can use complex definition to:
   key : [ "id_1" ]
   # defines implicit columns
   columns: [ "col_1", "col_2", "col_3", "col_4" ]
-  # defines data
+  # defines data(implicit or explicit definition are both working)
   data : [
       { col_1: 20, col_2: 40, col_3: "Thing" },
       [ "c1", 20, 40, 50 ]
@@ -196,14 +203,14 @@ The engine supports the value of column from lambda expression([java.util.functi
 * `!jdata-unit-test:value,1.0:function` - The name which is registered with a instance of `java.util.function.Supplier`
 
 ```yaml
+%TAG !jdut! tag:jdut.mikelue.guru:1.0/
 %TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0/
 %TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
 
 ---
-- !sql!table tabl_3 : [
+- !sql!table!tab_3 : [
   {
-    col_2: !jvalue!function "value_1",
+    col_2: !jdut!function "value_1",
   }
 ]
 ```
@@ -245,8 +252,19 @@ YamlConductor.build(
 
 ### Customize operation
 ```yaml
-- _config_ {
+# Document level configuration
+- !jdut!config {
     build_operation: "insert_and_check"
+}
+
+- !sql!table!tab_1 {
+    config : {
+        // Overrides the one assigned in document level
+        build_operation: "insert_and_check"
+    }
+    data : [
+        # data ....
+    ]
 }
 ```
 
@@ -290,3 +308,4 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
+
