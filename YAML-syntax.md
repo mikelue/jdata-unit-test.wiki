@@ -95,7 +95,7 @@ In this node, there is nothing to be processed, you may use this node to define 
 ### `_config_`
 The configuration for data processing.
 
-* `build_operation`(**`!!seq`**): The operation for building data.
+* `build_operation`(**`!!str`**): The operation for building data.
   1. build-in values:
     * **INSERT** - Use **INSERT INTO** statement of SQL to process data
     * **UPDATE** - Use **UPDATE <table_name>** statement of SQL to process data
@@ -106,7 +106,7 @@ The configuration for data processing.
     * **REFRESH** - If the **UPDATE <table_name>** has no effect, this operation would use **INSERT INTO** statement to process data
     * **NONE** - Do nothing
   1. default value: `INSERT`
-* `clean_operation`(**`!!seq`**): The operation for cleaning data.
+* `clean_operation`(**`!!str`**): The operation for cleaning data.
   1. value domain:
     * Is same as `build_operation`
   1. default value: `DELETE`
