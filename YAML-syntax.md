@@ -31,7 +31,7 @@
 %TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
 
 ---
-# Skipeed processing for alias usage
+# Skipped processing for alias usage
 - _defines_ : [
     &v1: 20,
     &v2: 40
