@@ -33,8 +33,8 @@
 ---
 # Skipped processing for alias usage
 - _defines_ : [
-    &v1: 20,
-    &v2: 40
+    &v1 20,
+    &v2 40
 ]
 
 - _config_ : {
@@ -42,11 +42,11 @@
     clean_operation: "DELETE"
 }
 
-- !sql!table tab_1 : [
+- !sql!table!tab_1 [
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
 ]
 
-- !sql!table tab_2 : {
+- !sql!table!tab_2 {
   _columns_ : [ "col_id", "col_name" ]
   _data_ : [
     [10, "v1"],
@@ -139,12 +139,12 @@ The configuration for data processing.
 
 ```yaml
 # Explicit column name for every row
-- !sql!table tab_1 : [
+- !sql!table!tab_1 [
   { col_1: 10, col_2: "String Value", col_3: !!Timestamp "2010-05-05 10:20:35+08" },
 ]
 
 # Implicit column name for every row
-- !sql!table tab_2 : {
+- !sql!table!tab_2 {
   _columns_ : [ "col_id", "col_value" ]
   _data_ : [
     [ 1, "ab" ],
@@ -219,12 +219,12 @@ YamlConductor.build(
 * The node type of YAML is **`!!str`**
 
 ```yaml
-- !sql!code {
-    build_operation: !sql!statement
-        INSERT INTO tab_1(col_1, col_2, col_3)
-        VALUES(10, '3323', 20)
-    clean_operation: !sql!jdbcfunction "func_1"
-}
+- !sql!code
+  build_operation: !sql!statement
+    INSERT INTO tab_1(col_1, col_2, col_3)
+    VALUES(10, '3323', 20)
+  clean_operation: !sql!statement
+    DELETE tab_1 WHERE col_1 = 10
 ```
 
 ```java
@@ -288,4 +288,3 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
-
