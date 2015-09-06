@@ -11,11 +11,12 @@ For the data of not-detected setXXX method, `setObject` is the final decision of
 1. You may assign desired type of data of YAML to Java value.
 
 ```yaml
+%TAG !jdut! tag:jdut.mikelue.guru:1.0/
 %TAG !dbtype! tag:jdut.mikelue.guru:jdbcType:1.8/
-%TAG !jvalue! tag:jdut.mikelue.guru:value:1.0/
 %TAG !sql! tag:jdut.mikelue.guru:sql:1.0/
 
-- !sql!table tab_1 : [
+---
+- !sql!table!tab_1 [
   # With column name
   { col_1: !dbtype!smallint 10, col_2: "String Value", col_3: !dbtype!timestamp "2010-05-05 10:20:35+08" },
 ]
