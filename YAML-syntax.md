@@ -47,8 +47,8 @@
 ]
 
 - !sql!table!tab_2 {
-  _columns_ : [ "col_id", "col_name" ]
-  _data_ : [
+  columns : [ "col_id", "col_name" ]
+  data : [
     [10, "v1"],
     [20, "v2"],
     { col_id: 30, col_name: "new-name"},
@@ -85,7 +85,9 @@ Every document should define namespace(tag) of YAML:
 ### Structure
 A document is defined by:
   1. `_config_`(optional) - Configuration for processing of data defined in this document
-  1. `!sql!table`(multiple) - Data definitions
+  1. `_defines_`(optional) - You could defines the aliases with this map(the engine would ignore this node)
+  1. `!sql!table!<table_name>`(multiple) - Data definitions
+    * For example: `!sql!table!yp_book`, `!sql!table!yp_vendor`
   1. `!sql!statement`(multiple) - Native SQL statement if you like to execute SQL to database directly
 
 ## Structure detail
@@ -145,8 +147,8 @@ The configuration for data processing.
 
 # Implicit column name for every row
 - !sql!table!tab_2 {
-  _columns_ : [ "col_id", "col_value" ]
-  _data_ : [
+  columns : [ "col_id", "col_value" ]
+  data : [
     [ 1, "ab" ],
     [ 2, "cd" ],
     [ 3, "ef" ],
@@ -160,28 +162,28 @@ You can use complex definition to:
   1. Set default name of columns
   1. Set default usage of key to target row to be updated or removed
 
-* `_config_` - The configuration section for this table
+* `config` - The configuration section for this table
   * `build_operation` - The name of operator for building
   * `clean_operation` - The name of operator for cleaning
   * `decorator`: The decorator for this data grain
-* `_columns_` - The columns for implict data of row(by **`!!seq`**)
-* `_key_` - The explict definition for key(used by `UPDATE`, `DELETE` operator)
-* `_data_` - The data section for this table, as **`!!seq`** of YAML, see simple definition
+* `columns` - The columns for implict data of row(by **`!!seq`**)
+* `key` - The explict definition for key(used by `UPDATE`, `DELETE` operator)
+* `data` - The data section for this table, as **`!!seq`** of YAML, see simple definition
 
 ```yaml
-- !sql!table tab_2 : {
+- !sql!table!tab_2 {
   # build/clean name of operation
-  _config_ : {
+  config : {
       build_operation: "INSERT",
       clean_operation: "DELETE",
       decorator: "tab_2_decorator"
   },
   # define keys for UPDATE/REFRESH/DELETE
-  _key_ : [ "id_1" ]
+  key : [ "id_1" ]
   # defines implicit columns
-  _columns_: [ "col_1", "col_2", "col_3", "col_4" ]
+  columns: [ "col_1", "col_2", "col_3", "col_4" ]
   # defines data
-  _data_ : [
+  data : [
       { col_1: 20, col_2: 40, col_3: "Thing" },
       [ "c1", 20, 40, 50 ]
   ]
