@@ -121,7 +121,7 @@ The configuration for data processing.
   1. default value: as default value of JDBC driver
 
 ```yaml
-- _config_ {
+- _config_ : {
     build_operation: [ "REFRESH" ],
     clean_operation: [ "DELETE" ],
     decorator: "decorator_name",
