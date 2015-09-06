@@ -161,8 +161,11 @@ You can use complex definition to:
   1. Set default usage of key to target row to be updated or removed
 
 * `_config_` - The configuration section for this table
-  * `key`(**`!!seq`**): defines the key used to target row
-  * `columns`(**`!!seq`**): defines the default sequence of columns for data without column name
+  * `build_operation` - The name of operator for building
+  * `clean_operation` - The name of operator for cleaning
+  * `decorator`: The decorator for this data grain
+* `_columns_` - The columns for implict data of row(by **`!!seq`**)
+* `_key_` - The explict definition for key(used by `UPDATE`, `DELETE` operator)
 * `_data_` - The data section for this table, as **`!!seq`** of YAML, see simple definition
 
 ```yaml
@@ -285,3 +288,4 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
+
