@@ -302,7 +302,7 @@ YamlConductor.build(
 ```
 
 ## Data Types
-See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test/wiki/Internal-Mechanism#data-types-between-sql-and-yaml)
+See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test/wiki/Data-types)
 
 ## References
 * [YAML 1.1](http://yaml.org/spec/1.1/)
