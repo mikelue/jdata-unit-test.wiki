@@ -172,7 +172,7 @@ You can use complex definition to:
 * `config` - The configuration section for this table
   * `build_operation` - The name of operator for building
   * `clean_operation` - The name of operator for cleaning
-  * `decorator`: The decorator for this data grain
+  * `decorator`: The decorator channing the global one for this data grain
 * `columns` - The columns for implicit data of row(by **`!!seq`**)
 * `keys` - The explicit definition for key(used by `UPDATE`, `DELETE` operator)
 * `data` - The data section for this table, as **`!!seq`** of YAML, see simple definition
@@ -308,5 +308,3 @@ See [data types between SQL and YAML](https://github.com/mikelue/jdata-unit-test
 * [YAML 1.1](http://yaml.org/spec/1.1/)
 * [SnakeYaml](https://bitbucket.org/asomov/snakeyaml)
 * [YAML Tag Repository](http://yaml.org/type/index.html)
-
-
