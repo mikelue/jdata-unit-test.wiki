@@ -173,8 +173,8 @@ You can use complex definition to:
   * `build_operation` - The name of operator for building
   * `clean_operation` - The name of operator for cleaning
   * `decorator`: The decorator for this data grain
-* `columns` - The columns for implict data of row(by **`!!seq`**)
-* `key` - The explict definition for key(used by `UPDATE`, `DELETE` operator)
+* `columns` - The columns for implicit data of row(by **`!!seq`**)
+* `keys` - The explicit definition for key(used by `UPDATE`, `DELETE` operator)
 * `data` - The data section for this table, as **`!!seq`** of YAML, see simple definition
 
 ```yaml
@@ -186,7 +186,7 @@ You can use complex definition to:
       decorator: "tab_2_decorator"
   },
   # define keys for UPDATE/REFRESH/DELETE
-  key : [ "id_1" ]
+  keys : [ "id_1" ]
   # defines implicit columns
   columns: [ "col_1", "col_2", "col_3", "col_4" ]
   # defines data(implicit or explicit definition are both working)
