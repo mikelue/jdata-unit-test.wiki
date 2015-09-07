@@ -210,7 +210,7 @@ The engine supports the value of column from lambda expression([java.util.functi
 ---
 - !sql!table tab_3 : [
   {
-    col_2: !jdut!function "value_1",
+    col_2: !jdut!supplier "value_1",
   }
 ]
 ```
@@ -218,7 +218,7 @@ The engine supports the value of column from lambda expression([java.util.functi
 ```java
 YamlConductor.build(
     builder -> builder
-        .putFunction("value_1", () -> 30);
+        .namedSupplier("value_1", () -> 30);
 );
 ```
 
@@ -234,6 +234,10 @@ YamlConductor.build(
     VALUES(10, '3323', 20)
   clean_operation: !sql!statement
     DELETE tab_1 WHERE col_1 = 10
+
+- !sql!code
+  build_operation: !sql!jdbcfunction "func_1"
+  clean_operation: !sql!jdbcfunction "func_1"
 ```
 
 ```java
