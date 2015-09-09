@@ -16,6 +16,11 @@ Since conductor context is available only when it is executing, you should keep 
 
 Instead, using `DataRow.Builder.getDataSupplier(<field_name>).isPresent()` to check whether or not the value comes from a value function.
 
+### Multi-Threading
+Since the `ConductorContext` uses `ThreadLocal` to implement the context, every `DataCondcutor` should provide separate `Connection` to the same value function.
+
+**The `DataConductor` object is not thread-safe.**
+
 ### classes
 * `guru.mikelue.jdut.DataConductor` - is responsible to initialize the conductor context
 * `guru.mikelue.jdut.ConductorContext`
