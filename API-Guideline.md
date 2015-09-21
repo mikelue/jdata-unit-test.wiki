@@ -1,18 +1,22 @@
 ## TOC
 * Builds data by API
-    1. [By general](#general)
-    2. [Aggregation](#aggregates-data-grains)
-    3. [By low level](#low-level)
+    1. [Quick Example](#quick-example)
+    1. [Aggregation](#aggregation)
 * Data grain decoration
-    1. [General decorate](#decorate-data-grain)
-    1. [Multiple decoration(chaining)](#chaining-of-data-grain-decoration)
-* Data operation
-    1. [By transaction](#operate-data-by-transaction)
-    1. [Composition of operations](#composition-of-operations)
+    1. [General decorate](#decoration)
+    1. [Multiple decoration(chaining)](#decoration-chaining)
+* [Data operation](#data-operation)
+    1. [By transaction](#operation-transaction)
+    1. [Composition of operations](#operation-composition)
 
 ## Builds data by API
 
-### General
+### Quick example<a href="#quick-example"></a>
+* [DataGrain](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/datagrain/DataGrain.html) - Used to set-up values and definitions of data
+* [DefaultOperatorFactory](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DefaultOperatorFactory.html) - The factory for fetching operator(may be [vendor-specific](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/vendor/package-summary.html)).
+
+See [DataGrainTest](http://jdut.gh.mikelue.guru/xref-test/guru/mikelue/jdut/datagrain/DataGrainTest.html) for full example
+
 ```java
 import idv.mikelue.jdut.datagrain.*;
 import idv.mikelue.jdut.operate.ActTypes;
@@ -57,19 +61,26 @@ DataGrain dataGrainByDefine = DataGrain.build(
 );
 
 /**
+ * dataSource - The initialized data source
  * This conductor would load schema of database to complement the complete information of column.
  */
 DataConductor dataConductor = DataConductor.build(dataSource);
-dataConductor.conduct(dataGrainByDefine, DataGrainOperation.INSERT);
+/**
+ * Executs the "INSERT"(defined in OperatorFactory) data defined in data grain
+ */
+dataConductor.conduct(dataGrainByDefine, operatorFactory.get(DataGrainOperation.INSERT));
 ```
-### Aggregates data grains
+### Aggregates data grains<a href="#aggregation"></a>
+[DataGrain.aggregate](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/datagrain/DataGrain.html#aggregate-guru.mikelue.jdut.datagrain.DataGrain-) - Used to aggregate multiple data grains in sequence
+
+See detail sample of [DataGrainTest.aggregate](http://jdut.gh.mikelue.guru/xref-test/guru/mikelue/jdut/datagrain/DataGrainTest.html)
+
 ```java
 // dg_1 - The object of DataGrain
 // dg_2 - Another object of DataGrain
 
 // The data of dg_1 with data of dg_2....
 DataGrain aggregatedDataGrains = dg_1.aggregate(dg_2);
-```
 
 ### Low level
 * You could implement(lambda expression) the functional interface of `DataRowsOperator` to build your own JDBC usage.
@@ -86,7 +97,7 @@ dataConductor.conduct(
 
 ## Data grain decoration
 
-### Decorate data grain
+### Decorate data grain(decorator)<a href="#decoration"></a>
 * You could implement functional interface of `DataGrainDecorator` to decorate an instance of `DataGrain`.
 ```java
 DataGrainDecorator dataGrainDecorate = rowBuilder -> rowBuilder
@@ -97,7 +108,7 @@ DataGrainDecorator dataGrainDecorate = rowBuilder -> rowBuilder
 DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 ```
 
-### Chaining of data grain decoration
+### Chaining of decorator<a href="#decoration-chaining"></a>
 * You could use method of `DataGrainDecoration.chain()` to chain multiple decorations.
 
 ```java
@@ -111,28 +122,18 @@ DataGrainDecorator dataGrainDecorate_2 = (rowBuilder) -> {
 DataGrainDecoration chainedDecorate = dataGrainDecorate_1.chain(dataGrainDecorate_2);
 ```
 
-See [Provided decoration](https://github.com/mikelue/jdata-unit-test/wiki/Provided-data-grain-decoration)
+See [[Provided decoration|Provided-data-grain-decoration]]
 
-## Data operation
+## Data operation<a href="#data-operation"></a>
 
-You may use `DataGrainOperator` to implemnt your own operations of database of a data grain.
-  * DataRowsOperator - Implementation for a list of rows(processed by DataConductor)
-  * DataRowOperator - implementation for a row(iterated by DataConductor)
+You may use [DataGrainOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.html) to implement your own operations of database of a data grain.
+  * [DataRowsOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataRowsOperator.html) - Implementation for a list of rows(processed by [DataConductor][])
+  * [DataRowOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataRowOperator.html) - implementation for a row(iterated by [DataConductor][])
 
-### Operate data by transaction
-```java
-/**
- * By DataSourceConsumer
- */
-dataConductor.conduct(
-    DataGrainOperation.surrounding(
-        DataGrainOperation.INSERT,
-        DatabaseTransactional::simple
-    )
-);
-```
-## Composition of operations
+## Composition of operations<a href="#operation-composition"></a>
 You could composite operations as your interception of data operation.
+
+A [SurroundOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.SurroundOperator.html) is a lambda to surround a [DataGrainOperator][]. The returned object is another [DataGrainOperator][] with same signature.
 
 ```java
 DataGrainOperation spectialInsert =
@@ -147,3 +148,20 @@ DataGrainOperation spectialInsert =
         };
     )
 ```
+
+### Operate data by transaction<a href="#operation-transaction"></a>
+
+```java
+/**
+ * By DataSourceConsumer
+ */
+dataConductor.conduct(
+    DataGrainOperation.surrounding(
+        DataGrainOperation.INSERT,
+        DatabaseTransactional::simple
+    )
+);
+```
+
+[DataConductor]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/DataConductor.html
+[DataGrainOperator]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.html
