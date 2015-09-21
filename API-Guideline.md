@@ -122,7 +122,7 @@ DataGrainDecorator dataGrainDecorate_2 = (rowBuilder) -> {
 DataGrainDecoration chainedDecorate = dataGrainDecorate_1.chain(dataGrainDecorate_2);
 ```
 
-See [[Provided decoration|Provided-data-grain-decoration]]
+See [[Provided decoration|Provided decorators of data grain]]
 
 ## Data operation<a href="#data-operation"></a>
 
@@ -133,7 +133,14 @@ You may use [DataGrainOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue
 ## Composition of operations<a href="#operation-composition"></a>
 You could composite operations as your interception of data operation.
 
-A [SurroundOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.SurroundOperator.html) is a lambda to surround a [DataGrainOperator][]. The returned object is another [DataGrainOperator][] with same signature.
+A [SurroundOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.SurroundOperator.html) is a lambda to surround a [DataGrainOperator][]. The returned object is another [DataGrainOperator](DataGrainOperator) with same signature.
+
+DataConductor: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/DataConductor.html
+DataGrainOperator: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.html
+
+[arbitrary case-insensitive reference text]: https://www.mozilla.org
+[1]: http://slashdot.org
+[link text itself]: http://www.reddit.com
 
 ```java
 DataGrainOperation spectialInsert =
@@ -163,5 +170,24 @@ dataConductor.conduct(
 );
 ```
 
-[DataConductor]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/DataConductor.html
-[DataGrainOperator]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.html
+[I'm an inline-style link](https://www.google.com)
+
+[I'm an inline-style link with title](https://www.google.com "Google's Homepage")
+
+[I'm a reference-style link][Arbitrary case-insensitive reference text]
+
+[I'm a relative reference to a repository file](../blob/master/LICENSE)
+
+[You can use numbers for reference-style link definitions][1]
+
+Or leave it empty and use the [link text itself].
+
+URLs and URLs in angle brackets will automatically get turned into links. 
+http://www.example.com or <http://www.example.com> and sometimes 
+example.com (but not on Github, for example).
+
+Some text to show that the reference links can follow later.
+
+[arbitrary case-insensitive reference text]: https://www.mozilla.org
+[1]: http://slashdot.org
+[link text itself]: http://www.reddit.com
