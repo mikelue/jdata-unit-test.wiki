@@ -1,18 +1,18 @@
 ## TOC
 * Builds data by API
     1. [Quick Example](#quick-example)
-    1. [Aggregation](#aggregation)
+    1. [Aggregation](#aggregates-data-grains)
 * Data grain decoration
-    1. [General decorate](#decoration)
-    1. [Multiple decoration(chaining)](#decoration-chaining)
+    1. [Decorator](#decorate-data-graindecorator)
+    1. [Multiple decorators(chaining)](#chaining-of-decorator)
 * [Data operation](#data-operation)
-    1. [By transaction](#operation-transaction)
-    1. [Composition of operations](#operation-composition)
+    1. [Composition of operations](#composition-of-operations)
+    1. [Transaction](#operates-data-by-transaction)
 
 ## Builds data by API
 
-### Quick example<a href="#quick-example"></a>
-* [DataGrain](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/datagrain/DataGrain.html) - Used to set-up values and definitions of data
+### Quick example
+* [DataGrain] - Used to set-up values and definitions of data
 * [DefaultOperatorFactory](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DefaultOperatorFactory.html) - The factory for fetching operator(may be [vendor-specific](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/vendor/package-summary.html)).
 
 See [DataGrainTest](http://jdut.gh.mikelue.guru/xref-test/guru/mikelue/jdut/datagrain/DataGrainTest.html) for full example
@@ -70,7 +70,7 @@ DataConductor dataConductor = DataConductor.build(dataSource);
  */
 dataConductor.conduct(dataGrainByDefine, operatorFactory.get(DataGrainOperation.INSERT));
 ```
-### Aggregates data grains<a href="#aggregation"></a>
+### Aggregates data grains
 [DataGrain.aggregate](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/datagrain/DataGrain.html#aggregate-guru.mikelue.jdut.datagrain.DataGrain-) - Used to aggregate multiple data grains in sequence
 
 See detail sample of [DataGrainTest.aggregate](http://jdut.gh.mikelue.guru/xref-test/guru/mikelue/jdut/datagrain/DataGrainTest.html)
@@ -81,24 +81,13 @@ See detail sample of [DataGrainTest.aggregate](http://jdut.gh.mikelue.guru/xref-
 
 // The data of dg_1 with data of dg_2....
 DataGrain aggregatedDataGrains = dg_1.aggregate(dg_2);
-
-### Low level
-* You could implement(lambda expression) the functional interface of `DataRowsOperator` to build your own JDBC usage.
-
-```java
-dataConductor.conduct(
-    // As DataGrainOperator
-    (connection, dataGrain) -> {
-        /* Your JDBC implementation */
-    },
-    dataGrain
-);
 ```
 
 ## Data grain decoration
 
 ### Decorate data grain(decorator)<a href="#decoration"></a>
-* You could implement functional interface of `DataGrainDecorator` to decorate an instance of `DataGrain`.
+* You could implement functional interface of [DataGrainDecorator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/decorate/DataGrainDecorator.html) to decorate an instance of [DataGrain].
+
 ```java
 DataGrainDecorator dataGrainDecorate = rowBuilder -> rowBuilder
     .field("col_1", Types.INTEGER, 55)
@@ -109,7 +98,7 @@ DataGrain decoratedDataGrain = dataGrainDecorate.decorate(dataGrain);
 ```
 
 ### Chaining of decorator<a href="#decoration-chaining"></a>
-* You could use method of `DataGrainDecoration.chain()` to chain multiple decorations.
+* You could use method of [DataGrainDecoration.chain()](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/decorate/DataGrainDecorator.html#chain-guru.mikelue.jdut.decorate.DataGrainDecorator-) to chain multiple decorations.
 
 ```java
 DataGrainDecorator dataGrainDecorate_1 = (rowBuilder) -> {
@@ -127,20 +116,13 @@ See [[Provided decoration|Provided decorators of data grain]]
 ## Data operation<a href="#data-operation"></a>
 
 You may use [DataGrainOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.html) to implement your own operations of database of a data grain.
-  * [DataRowsOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataRowsOperator.html) - Implementation for a list of rows(processed by [DataConductor][])
-  * [DataRowOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataRowOperator.html) - implementation for a row(iterated by [DataConductor][])
+  * [DataRowsOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataRowsOperator.html) - Accepts a list of [DataRow]s
+  * [DataRowOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataRowOperator.html) - Accepts a [DataRow]
 
-## Composition of operations<a href="#operation-composition"></a>
+### Composition of operations<a href="#operation-composition"></a>
 You could composite operations as your interception of data operation.
 
-A [SurroundOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.SurroundOperator.html) is a lambda to surround a [DataGrainOperator][]. The returned object is another [DataGrainOperator](DataGrainOperator) with same signature.
-
-DataConductor: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/DataConductor.html
-DataGrainOperator: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.html
-
-[arbitrary case-insensitive reference text]: https://www.mozilla.org
-[1]: http://slashdot.org
-[link text itself]: http://www.reddit.com
+A [SurroundOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.SurroundOperator.html) is a lambda to surround a [DataGrainOperator]. The returned object is another [DataGrainOperator] with same signature.
 
 ```java
 DataGrainOperation spectialInsert =
@@ -156,7 +138,9 @@ DataGrainOperation spectialInsert =
     )
 ```
 
-### Operate data by transaction<a href="#operation-transaction"></a>
+### Operates data by transaction<a href="#operation-transaction"></a>
+See [DatabaseTransactional](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/function/DatabaseTransactional.html) and
+[DatabaseSurroundOperators](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/function/DatabaseSurroundOperators.html)
 
 ```java
 /**
@@ -170,24 +154,7 @@ dataConductor.conduct(
 );
 ```
 
-[I'm an inline-style link](https://www.google.com)
-
-[I'm an inline-style link with title](https://www.google.com "Google's Homepage")
-
-[I'm a reference-style link][Arbitrary case-insensitive reference text]
-
-[I'm a relative reference to a repository file](../blob/master/LICENSE)
-
-[You can use numbers for reference-style link definitions][1]
-
-Or leave it empty and use the [link text itself].
-
-URLs and URLs in angle brackets will automatically get turned into links. 
-http://www.example.com or <http://www.example.com> and sometimes 
-example.com (but not on Github, for example).
-
-Some text to show that the reference links can follow later.
-
-[arbitrary case-insensitive reference text]: https://www.mozilla.org
-[1]: http://slashdot.org
-[link text itself]: http://www.reddit.com
+[DataConductor]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/DataConductor.html
+[DataGrainOperator]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.html
+[DataRow]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/datagrain/DataRow.html
+[DataGrain]: http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/datagrain/DataGrain.html
