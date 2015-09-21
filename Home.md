@@ -42,7 +42,7 @@ Dependencies(for testing):
 ```
 
 ## APIs and YAML
-* [[API Guideline|API-Guideline]]) - a way by pure-java(lambda) to build/clean data for testing.
+* [[API Guideline|API-Guideline]] - a way by pure-java(lambda) to build/clean data for testing.
 * [[YAML API Guideline|API-Guideline-of-YAML]] - a way to load YAML format of data for testing
 * [[YAML Syntax|YAML-syntax]] - Syntax of YAML for data definition
  
