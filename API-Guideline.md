@@ -124,10 +124,8 @@ You could composite operations as your interception of data operation.
 
 A [SurroundOperator](http://jdut.gh.mikelue.guru/apidocs/guru/mikelue/jdut/operation/DataGrainOperator.SurroundOperator.html) is a lambda to surround a [DataGrainOperator]. The returned object is another [DataGrainOperator] with same signature.
 
-<script src="https://gist.github.com/mikelue/11e964033a6721c84913.js"></script>
-
 ```java
-DataGrainOperation spectialInsert =
+DataGrainOperation specialInsert =
     DataGrainOperation.surrounding(
         DataGrainOperation.INSERT,
         o -> (conn, dataGrain) -> {
